@@ -581,13 +581,14 @@ def chart_10_bonus1_day_halo() -> None:
         ax.text(r.ci_95_hi + 0.008, yi, f"{r.estimate:+.3f}  (p={r.p_value:.3f})", va="center", fontsize=8.8, fontweight="bold", color=NAVY)
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=9.2)
+    ax.set_ylim(-0.65, 4.55)
     ax.set_xlim(-0.14, 0.19)
     ax.set_xlabel("Estimated effect on 8-week day orders per user (with 95% CI)")
     ax.set_title("Bonus 1: Do Night Users Order More During the Day? (All 5 Methods Span Zero)", loc="left", pad=12)
     iv = halo.iloc[5]
-    ax.text(0.01, 0.04, f"Note: 2SLS/Wald IV estimate = {iv.estimate:+.2f} day orders per incremental night order (95% CI: {iv.ci_95_lo:+.2f} to {iv.ci_95_hi:+.2f}) — wide & inconclusive.",
-            transform=ax.transAxes, fontsize=8.1, color=SLATE,
-            bbox=dict(boxstyle="round,pad=0.35", facecolor=SOFT_BG, edgecolor=GRID))
+    ax.text(0.5, -0.22, f"Note: 2SLS/Wald IV estimate = {iv.estimate:+.2f} day orders per incremental night order (95% CI: {iv.ci_95_lo:+.2f} to {iv.ci_95_hi:+.2f}) — wide & inconclusive.",
+            transform=ax.transAxes, ha="center", va="top", fontsize=8.0, color=SLATE,
+            bbox=dict(boxstyle="round,pad=0.3", facecolor=SOFT_BG, edgecolor=GRID))
     despine(ax)
     plt.tight_layout()
     fig.savefig(CHARTS_DIR / "10_bonus1_day_halo.png")
