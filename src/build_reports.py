@@ -52,6 +52,10 @@ def df_to_md_table(df: pd.DataFrame) -> str:
     return "\n".join([header, sep] + body)
 
 
+def note_html(body_html: str) -> str:
+    return f'<p class="story-note">{body_html}</p>'
+
+
 def story_html(label: str, title: str, body_html: str, action_html: str = "", cls: str = "") -> str:
     act = f'<div class="story-act"><b>What to do:</b> {action_html}</div>' if action_html else ""
     return (
@@ -363,6 +367,8 @@ Free delivery looked helpful over all 8 weeks (**+14.85%** more night orders), b
 
 **What to do:** Stop free night delivery now and bring back the **₹25 fee**. Keep **Bengaluru** (+₹72.6k) and **Mumbai** (−₹9.1k, almost break-even) open. Test cutting **Gurugram and Hyderabad from 4 night stores to 2** — if they keep at least **86.1%** of orders, that beats shutting them down (**+₹63.5k** floor, up to **+₹146.9k** per 8 weeks). Also check night packing quality, because night orders are refunded **1.5× more often** even when on time.
 
+**Who is right — CFO or Growth?** Both are partly right. **Growth is right** that customers build a night habit (**83.3% repeat rate** even paying ₹25). **The CFO is right** that free delivery and low-volume stores in Gurugram and Hyderabad are losing cash. Keeping Tier-1 open at ₹25 fixes both.
+
 ---
 
 ## M1. Data Cleanup
@@ -508,6 +514,13 @@ Live inside Tab 7 of the [Streamlit Dashboard]({LIVE_DASHBOARD_URL}). Converts p
   .story-t {{ font-family: Georgia, serif; font-size: 10.2pt; font-weight: 700; color: #1A1D21; margin-bottom: 3px; }}
   .story p {{ margin: 0; font-size: 8.3pt; line-height: 1.48; color: #2D3138; }}
   .story-act {{ margin-top: 5px; padding-top: 5px; border-top: 1px solid #E5E1D8; font-size: 8.1pt; color: #1A1D21; }}
+  .story-note {{ font-size: 8pt; line-height: 1.44; color: #2D3138; background: #FFFFFF; border-left: 2.5px solid #D6D1C6; padding: 3px 8px; margin: 4px 0 6px 0; page-break-after: avoid; }}
+  .four-strip {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 8px 0 12px 0; page-break-inside: avoid; }}
+  .fs-card {{ background: #FAF8F4; border: 1px solid #E5E1D8; border-top: 2.5px solid #1A1D21; padding: 7px 9px; }}
+  .fs-card .fv {{ font-family: Georgia, serif; font-size: 13pt; font-weight: 700; color: #1A1D21; }}
+  .fs-card .fv.r {{ color: #B42318; }} .fs-card .fv.g {{ color: #067647; }} .fs-card .fv.b {{ color: #1D4ED8; }} .fs-card .fv.w {{ color: #B54708; }}
+  .fs-card .fl {{ font-size: 6.7pt; text-transform: uppercase; letter-spacing: 0.05em; color: #667085; font-weight: 700; margin-top: 2px; }}
+  .fs-card .fd {{ font-size: 7.2pt; color: #2D3138; margin-top: 3px; line-height: 1.32; }}
 
   .pos {{ color: #067647; font-weight: 700; }}
   .neg {{ color: #B42318; font-weight: 700; }}
@@ -557,6 +570,14 @@ Live inside Tab 7 of the [Streamlit Dashboard]({LIVE_DASHBOARD_URL}). Converts p
       '(if <span class="pos">86.1%+</span> of orders stay, that beats pausing them for <span class="pos">+₹63.5k/8 wks</span>).',
   )}
 
+  <div class="four-strip">
+    <div class="fs-card"><div class="fv r">−₹21.52</div><div class="fl">Night Profit / Order</div><div class="fd">Total loss is ₹6.32L in 8 weeks. Day orders make +₹97.17 each.</div></div>
+    <div class="fs-card"><div class="fv r">−0.03%</div><div class="fl">Week 16 Free-Fee Lift</div><div class="fd">Extra orders started at +36.6% in Week 9, then faded to zero.</div></div>
+    <div class="fs-card"><div class="fv g">86.1%</div><div class="fl">Tier-2 Hub Hurdle</div><div class="fd">Cutting GUR/HYD 4→2 beats pausing them only if 86.1%+ orders stay.</div></div>
+    <div class="fs-card"><div class="fv w">4.62%</div><div class="fl">Night Orders Refunded</div><div class="fd">1.5× higher than day (2.99%) — even when delivered on time.</div></div>
+  </div>
+  {note_html('<b>Who is right — CFO or Growth?</b> Both are partly right. <span class="pos">Growth is right</span> that customers build a night habit (<span class="key">83.3% repeat rate</span> even paying ₹25). <span class="neg">The CFO is right</span> that free delivery and low-volume stores in Gurugram and Hyderabad are losing cash. Keeping Tier-1 open at ₹25 fixes both.')}
+
   <h2>M1. Data Cleanup</h2>
   {story_html(
       "Why we cleaned first",
@@ -571,11 +592,16 @@ Live inside Tab 7 of the [Streamlit Dashboard]({LIVE_DASHBOARD_URL}). Converts p
   )}
   {df_to_html_table(dq[["step", "issue", "raw_rows_affected", "rows_before", "rows_after", "fix"]])}
   <h3>Duplicate Types (3,702 Pairs) &amp; City Spellings (13 → 4)</h3>
+  {note_html('<b>Why simple deduplication fails:</b> Only <span class="warn">1,133</span> rows are exact copies. The other <span class="neg">2,569</span> are the same order saved twice with a different city nickname or time zone — so we fix cities and UTC times <i>before</i> removing duplicate order IDs.')}
   {df_to_html_table(dup[["duplicate_type", "duplicate_pairs"]])}
+  {note_html('<b>Why city cleanup matters:</b> Each city had 3–4 spellings (including trailing spaces like <code>\'bengaluru \'</code>). Fixing them merges all rows back to <span class="key">4 clean cities</span> with zero mismatch against store or rider cities.')}
   {df_to_html_table(city_disp)}
   <h3>What Breaks Without Proper Cleaning</h3>
+  {note_html('<b>Real impact:</b> Each row below compares what happens if you skip one cleaning step vs doing it right. Notice how skipping UTC conversion hides <span class="neg">5,467 night orders</span>, and using refund dates adds <span class="neg">₹36,800</span> of fake store cost on 23 Nov.')}
   {df_to_html_table(wr)}
+  {note_html('<b>How to read Figure 1:</b> Left shows how <span class="key">340,249 raw rows</span> narrow down to <span class="pos">316,981 delivered orders</span>. Right shows why 70% of duplicates are hidden.')}
   {emb("01_dq_waterfall.png", "Figure 1: Cleaning steps (340,249 raw → 316,981 delivered) and hidden duplicate types.")}
+  {note_html('<b>How to read Figure 2:</b> On the left, the red dashed line drops sharply at midnight when UTC times are not converted to IST. On the right, linking refunds to their real order brings night refunds from a fake <span class="neg">3.71%</span> down to the true <span class="key">2.72%</span>.')}
   {emb("02_utc_and_refund_traps.png", "Figure 2: UTC-to-IST shift and +6-hour refund timestamp mix-up.")}
 
   <div class="pb"></div>
@@ -595,18 +621,26 @@ Live inside Tab 7 of the [Streamlit Dashboard]({LIVE_DASHBOARD_URL}). Converts p
       cls="alert",
   )}
   <h3>Profit by Time of Day &amp; Refund Sensitivity</h3>
+  {note_html('<b>Story:</b> Every daytime slot makes <span class="pos">₹90 to ₹99 per order</span>. Only midnight–4 AM loses money (<span class="neg">−₹21.52</span>). Even if we also subtract refunds from the 22% margin (second table), night shifts to <span class="neg">−₹24.36</span> — the decision does not change.')}
   {df_to_html_table(ue_hb_disp)}
   {df_to_html_table(ue_sens_disp)}
   <h3>City Economics at ₹25 Fee &amp; 8-Week Options</h3>
+  {note_html('<b>Story:</b> Stopping free delivery alone cuts the 8-week loss from <span class="neg">−₹6.32L to −₹3.68L</span> — still losing money! You also have to fix the low-volume stores in <span class="neg">Gurugram (−₹2.22L)</span> and <span class="neg">Hyderabad (−₹2.09L)</span> to turn profitable.')}
   {df_to_html_table(ue_ss_disp)}
   {df_to_html_table(ue_sc_disp)}
   <h3>All 16 Night Stores &amp; NIGHT15 Coupon Impact</h3>
+  {note_html('<b>Story:</b> Store <span class="pos">SBEN01 already makes +₹0.25/order</span> even with half of users paying ₹0! Meanwhile, every Gurugram and Hyderabad store loses <span class="neg">₹48–₹54/order</span> because they only get 22–24 orders a night. The <span class="warn">NIGHT15 coupon</span> also costs ~₹13 in margin on 18% of night orders.')}
   {df_to_html_table(ue_st_disp)}
   {df_to_html_table(ue_promo_disp)}
+  {note_html('<b>What Figure 3 shows:</b> Night orders earn ₹113.71 after discounts and fees, then spend <span class="neg">₹58 on riders</span>, ₹7 on bags, and <span class="neg">₹70.23 on night store cost</span> — leaving <span class="neg">−₹21.52</span>.')}
   {emb("03_margin_waterfall_night_vs_day.png", "Figure 3: Money earned and spent per order — Night (−₹21.52) vs Day (+₹97.17).")}
+  {note_html('<b>What Figure 4 shows:</b> Left: daytime is green in every city; only the night column turns red. Right: with the ₹25 fee (blue bars), Bengaluru clears the <span class="pos">37.1 break-even line</span> and Mumbai sits right next to it; Tier-2 sits far below.')}
   {emb("04_city_hourband_heatmap.png", "Figure 4: Profit by city and time of day, plus orders/night vs break-even.")}
+  {note_html('<b>What Figure 5 shows:</b> Every green/blue Tier-1 store is close to profit; the 8 yellow/red Tier-2 stores create <span class="neg">84% of total night losses</span>.')}
   {emb("05_store_night_economics.png", "Figure 5: All 16 night stores ranked by profit per order.")}
+  {note_html('<b>What Figure 6 shows:</b> Compare bar 3 (<span class="key">Pause Tier-2: +₹63.5k</span>) with bar 5 (<span class="pos">GUR/HYD 4→2 at 85% kept: +₹57.1k</span>) and bar 6 (<span class="pos">100% kept: +₹146.9k</span>). That is why <span class="pos">86.1%</span> is our pilot target.')}
   {emb("06_scenarios_pnl.png", "Figure 6: 8-week night profit under each plan (at steady ₹25-fee demand).")}
+  {note_html('<b>What Figure 7 shows:</b> Riders are actually <span class="pos">more on time at night (80.3% vs 66.6%)</span> because the night promise is 15 mins instead of 10. Yet refunds are still <span class="neg">1.54× higher even on on-time orders</span> — meaning the issue is wrong or missing items during night packing.')}
   {emb("09_refund_ontime_paradox.png", "Figure 7: Night orders get refunded 1.5× more even when delivered on time.")}
 
   <div class="pb"></div>
@@ -644,13 +678,17 @@ Live inside Tab 7 of the [Streamlit Dashboard]({LIVE_DASHBOARD_URL}). Converts p
     Busy nights did <span class="pos">not</span> slow down control deliveries (r = +0.004).
   </p>
   <h3>Per-Customer Results (95% Bootstrap Ranges)</h3>
+  {note_html('<b>Story:</b> Free delivery added <span class="key">+0.097 night orders per user</span> over 8 weeks — but gave away so much in fees that <span class="neg">total profit fell ₹14.16 per user (−4.34%)</span>.')}
   {df_to_html_table(itt_disp)}
   <h3>Per-Order, Repeat Buyer &amp; City-by-City Results</h3>
+  {note_html('<b>Story:</b> Average basket (<span class="key">₹475.5 vs ₹474.5</span>), on-time speed (<span class="key">80.4% vs 80.3%</span>), and refunds (<span class="key">4.7% vs 4.6%</span>) stayed the same. Free delivery mainly made existing night buyers order slightly more often early on (<span class="key">3.47 vs 3.07 orders</span>). Across all 4 cities, free delivery lost money per customer.')}
   {df_to_html_table(po_disp)}
   {df_to_html_table(hte_disp)}
   <h3>Week-by-Week Breakdown (Weeks 9 to 16)</h3>
+  {note_html('<b>Follow the Lift % column down:</b> It drops from <span class="key">+36.6%</span> (Week 9) to <span class="warn">+12.0%</span> (Week 11), <span class="warn">+7.5%</span> (Week 15), and <span class="neg">−0.03%</span> (Week 16). Also compare the last two columns: from <span class="key">Week 11 onward, the ₹25 group brought in MORE first-time night buyers every single week.</span>')}
   {df_to_html_table(wk[["week_num", "treat_orders", "control_orders", "treat_orders_per_user", "control_orders_per_user", "lift_pct", "p_value", "treat_new_buyers", "control_new_buyers"]].round(4))}
   {emb("07_experiment_novelty_decay.png", "Figure 8: Free-delivery extra orders fall from +36.6% to −0.03% by Week 16.")}
+  {note_html('<b>What Figure 9 shows:</b> Green dots show higher order count, grey dots mean no real difference (buyer count &amp; day orders), and red dots show <span class="neg">lost profit</span>. The bottom red bar is the real bottom line: <span class="neg">−4.34% total profit per customer</span>.')}
   {emb("08_experiment_outcomes_forest.png", "Figure 9: Overall results per customer and pooled lift by city.")}
 
   <div class="pb"></div>
@@ -690,6 +728,7 @@ Live inside Tab 7 of the [Streamlit Dashboard]({LIVE_DASHBOARD_URL}). Converts p
       cls="note",
   )}
   {df_to_html_table(halo.round(4))}
+  {note_html('<b>How to read Figure 10:</b> Each horizontal line is the likely range of the effect. Because <span class="warn">every single line crosses zero</span>, we cannot say night delivery increases daytime orders.')}
   {emb("10_bonus1_day_halo.png", "Figure 10: Every day-order estimate sits across zero (no proven lift).")}
 
   <h2>Bonus 2 — Next 4 Weeks of Night Orders (23 Nov – 20 Dec 2026)</h2>
@@ -701,6 +740,7 @@ Live inside Tab 7 of the [Streamlit Dashboard]({LIVE_DASHBOARD_URL}). Converts p
   )}
   {df_to_html_table(bt.round(2))}
   {df_to_html_table(fc_c.head(8).round(1))}
+  {note_html('<b>What Figure 11 shows:</b> On the left, the green dashed line (<span class="pos">~488 orders/night</span>) is the steady demand to plan staffing for once everyone pays ₹25. On the right, moving from 4 stores to 2 puts <span class="pos">all 4 cities comfortably above the 37.1 break-even line</span>.')}
   {emb("11_bonus2_forecast.png", "Figure 11: Actual daily night orders and next 4-week forecast.")}
 
   <h2>Bonus 3 — Ask the Data Chat &amp; Appendix: Walkthrough Prep</h2>

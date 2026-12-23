@@ -192,6 +192,14 @@ def story_card(kicker: str, title: str, body_html: str, action_html: str = "", v
     )
 
 
+def chart_note(body_html: str) -> None:
+    st.markdown(
+        f'<div style="font-size:0.84rem; color:#2D3138; background:#FFFFFF; border-left:3px solid #D6D1C6; '
+        f'padding:6px 10px; margin:-4px 0 10px 0; line-height:1.45;">{body_html}</div>',
+        unsafe_allow_html=True,
+    )
+
+
 def style_plotly(fig: go.Figure, height: int = 360) -> go.Figure:
     fig.update_layout(
         height=height,
@@ -411,6 +419,7 @@ with tabs[0]:
         )
         style_plotly(fig_wk, 340).update_layout(legend_title_text="", legend=dict(orientation="h", y=1.08))
         st.plotly_chart(fig_wk, use_container_width=True, key="t1_chart_wk")
+        chart_note('<b>What to notice:</b> Orders jumped by <span class="key">~3,600 per week</span> in Week 9 — all from the new midnight–4 AM slot.')
 
     with c2:
         hb_order = ["00-03 Night", "06-11 Morning", "12-16 Afternoon", "17-21 Evening", "22-23 Late Eve"]
@@ -424,6 +433,7 @@ with tabs[0]:
         )
         style_plotly(fig_hm, 340).update_layout(coloraxis_colorbar_title="₹", xaxis_title="", yaxis_title="")
         st.plotly_chart(fig_hm, use_container_width=True, key="t1_chart_hm")
+        chart_note('<b>What to notice:</b> Daytime is green everywhere (<span class="pos">₹89–₹100</span>). Only the night column is red — worst in <span class="neg">Hyderabad (−₹52)</span> and <span class="neg">Gurugram (−₹51)</span>.')
 
     st.markdown("#### Drill Down Into the Numbers")
     drill_level = st.radio("Group by:", ["City", "Store", "Hour (IST)", "City → Store → Day/Night"], horizontal=True, key="t1_drill_level")
@@ -520,6 +530,7 @@ with tabs[1]:
             )
             style_plotly(fig_wf, 390).update_layout(title=f"Money Earned & Spent per Order — {wf_dp} (n={len(wdf):,})", yaxis_title="₹ per order")
             st.plotly_chart(fig_wf, use_container_width=True, key="t2_chart_wf")
+            chart_note('<b>What to notice:</b> The last two red bars — <span class="neg">₹58 rider pay</span> and <span class="neg">₹70 night store cost</span> — eat up the money earned per night order.')
 
     with c2:
         st_night = deliv_all[(deliv_all["since_launch"] == 1) & (deliv_all["is_night"] == 1) & (deliv_all["city"].isin(sel_cities))]
@@ -539,6 +550,7 @@ with tabs[1]:
         fig_sc.add_vline(x=61.7, line_dash="dot", line_color=RED, annotation_text="Break-even @ ₹0 (61.7)", annotation_position="bottom right")
         style_plotly(fig_sc, 390).update_layout(legend_title_text="")
         st.plotly_chart(fig_sc, use_container_width=True, key="t2_chart_sc")
+        chart_note('<b>What to notice:</b> At ₹25, stores right of the green line (<span class="pos">37.1/night</span>) make money. At ₹0, <span class="neg">no store reaches 61.7/night</span>.')
 
     st.markdown("#### Try Your Own Plan (8-Week Simulator)")
     st.caption("Uses the steady ₹25-fee order rate from the control group, so Week 9–10 free-delivery excitement is already removed.")
@@ -576,6 +588,7 @@ with tabs[1]:
     m3.metric("Open Night Stores", f"{4 + sim_mum_stores + 2*sim_t2_stores} of 16")
     m4.metric("Orders/Night to Break Even", f"{NIGHT_STORE_COST / (ss_map['Bengaluru']['cm_before_store_at_25'] + (sim_fee - 25.0)):.1f}")
     st.dataframe(pd.DataFrame(sim_rows).style.format({"Fixed Store Cost": "₹{:,.0f}", "8-Wk Profit": "₹{:+,.0f}", "Profit / Order": "₹{:+.2f}"}), use_container_width=True, hide_index=True, key="t2_df_sim")
+    chart_note('<b>Try this:</b> Slide <i>Orders kept in GUR &amp; HYD</i> from <span class="pos">90%</span> down to <span class="neg">75%</span>, then set GUR &amp; HYD stores to <span class="key">0</span>. Below <span class="pos">86.1%</span> kept, pausing both cities earns more.')
 
     with st.expander("See night promo code impact (NIGHT15) & refund quality note"):
         st.markdown(
@@ -618,6 +631,7 @@ with tabs[2]:
         fig_nov.add_hline(y=14.85, line_dash="dash", line_color=AMBER, annotation_text="8-week average (+14.85%)")
         style_plotly(fig_nov, 360).update_layout(title="Extra Night Orders From Free Delivery, Week by Week", xaxis_title="Week", yaxis_title="Lift vs ₹25 control (%)")
         st.plotly_chart(fig_nov, use_container_width=True, key="t3_chart_nov")
+        chart_note('<b>What to notice:</b> Follow the red line left to right — extra orders fell from <span class="key">+36.6%</span> in Week 9 straight down to <span class="neg">−0.03%</span> in Week 16.')
 
     with n2:
         fig_nb = go.Figure()
@@ -625,6 +639,7 @@ with tabs[2]:
         fig_nb.add_trace(go.Bar(x=wk_df["week_num"], y=wk_df["control_new_buyers"], name="Normal fee (₹25)", marker_color=BLUE))
         style_plotly(fig_nb, 360).update_layout(barmode="group", title="First-Time Night Buyers Each Week", xaxis_title="Week", yaxis_title="New night buyers", legend=dict(orientation="h", y=1.08))
         st.plotly_chart(fig_nb, use_container_width=True, key="t3_chart_nb")
+        chart_note('<b>What to notice:</b> Free delivery pulled eager buyers in Weeks 9–10. From <span class="key">Week 11 onward</span>, the ₹25 group brought in <i>more</i> new night buyers every week.')
 
     novj = data["exp_nov_json"]
     e1, e2, e3, e4 = st.columns(4)
@@ -637,6 +652,7 @@ with tabs[2]:
     hte_disp = data["exp_hte"][["city", "treat_orders_per_user", "control_orders_per_user", "lift_pct", "p_value", "treat_conv_pct", "control_conv_pct", "treat_cm_per_user", "control_cm_per_user"]].copy()
     hte_disp.columns = ["City", "Free Orders/User", "₹25 Orders/User", "8-Wk Lift %", "p-value", "Free Buyer %", "₹25 Buyer %", "Free Profit/User", "₹25 Profit/User"]
     st.dataframe(hte_disp.style.format({"Free Orders/User": "{:.4f}", "₹25 Orders/User": "{:.4f}", "8-Wk Lift %": "{:+.1f}%", "p-value": "{:.4f}", "Free Buyer %": "{:.1f}%", "₹25 Buyer %": "{:.1f}%", "Free Profit/User": "₹{:+.2f}", "₹25 Profit/User": "₹{:+.2f}"}), use_container_width=True, hide_index=True, key="t3_df_hte")
+    chart_note('<b>Takeaway:</b> Even where orders rose most (<span class="key">Gurugram +21.9%</span>), free delivery <span class="neg">lost much more money per customer</span> in every single city.')
 
     with st.expander("Show detailed statistical proof (fairness check, confidence intervals, per-order table & CUPED)"):
         st.markdown("**1. Split fairness (SRM) & starting balance (all |SMD| < 0.03 — well balanced)**")
@@ -704,6 +720,7 @@ with tabs[4]:
     )
     st.markdown("#### Before vs After: What Goes Wrong Without Proper Cleaning")
     st.dataframe(data["wrong_right"], use_container_width=True, hide_index=True, key="t5_df_wr")
+    chart_note('<b>In simple words:</b> Skipping cleanup changes the story — <span class="neg">2,413 double-counted orders</span>, <span class="neg">5,467 missing night orders</span>, <span class="neg">wrong refund rates</span>, and <span class="neg">₹36,800 fake cost</span> on 23 Nov.')
     with st.expander("See full cleaning steps, duplicate types & all 13 city spellings"):
         st.dataframe(data["dq_audit"], use_container_width=True, hide_index=True, key="t5_df_audit")
         d1, d2 = st.columns(2)
@@ -735,6 +752,7 @@ with tabs[5]:
     fig_halo.add_vline(x=0, line_dash="dash", line_color=INK)
     style_plotly(fig_halo, 290).update_layout(title="Change in 8-Week Day Orders per Customer (Lines Cross Zero = No Proven Effect)", xaxis_title="Day orders per customer (95% range)", yaxis_title="")
     st.plotly_chart(fig_halo, use_container_width=True, key="t6_chart_halo")
+    chart_note('<b>How to read this chart:</b> Every horizontal line crosses the dashed <span class="key">zero line</span>, which means there is <span class="warn">no proven daytime order lift</span>.')
     with st.expander("See all 6 day-halo tests (incl. instrumental variables)"):
         st.dataframe(data["halo"], use_container_width=True, hide_index=True, key="t6_df_halo")
 
@@ -762,6 +780,7 @@ with tabs[5]:
     fig_fc.add_trace(go.Scatter(x=fut["date"], y=fut["forecast_policy_25"], mode="lines", name="With ₹25 fee (488/night)", line=dict(color=GREEN, width=2.2, dash="dash")))
     style_plotly(fig_fc, 360).update_layout(title="Daily Night Orders & 4-Week Forecast", xaxis_title="Date", yaxis_title="Night orders per day", legend=dict(orientation="h", y=1.08))
     st.plotly_chart(fig_fc, use_container_width=True, key="t6_chart_fc")
+    chart_note('<b>What to notice:</b> Orange is the forecast if nothing changes; the <span class="pos">green dashed line (~488/night)</span> is what to staff for once everyone pays ₹25.')
     fc1, fc2 = st.columns(2)
     with fc1:
         st.caption("Forecast model check (last 2 weeks held back)")
