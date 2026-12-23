@@ -4,7 +4,9 @@
 
 ## Executive Summary
 
-Zippto started midnight-to-4 AM delivery across 4 cities 8 weeks ago and gave free delivery to half of its users. **Right now, night orders lose ₹21.52 each** (total loss: **₹6.32 lakh** in 8 weeks), while day orders make **₹97.17**.
+**About this data:** The dataset covers **16 weeks (3 Aug – 22 Nov 2026)** across **4 cities** (Bengaluru, Mumbai, Gurugram, Hyderabad), **28 dark stores** (16 open at night), **240 riders**, and **42,000 customers**. In Weeks 1–8, Zippto delivered only during the day (6 AM–midnight). On **28 Sep 2026 (Week 9)**, Zippto started midnight–4 AM delivery and randomly split all 42,000 customers in half: **21,098 got ₹0 night delivery** and **20,902 paid ₹25**.
+
+Zippto added midnight-to-4 AM delivery across 4 cities 8 weeks ago and gave free delivery to half of its users. **Right now, night orders lose ₹21.52 each** (total loss: **₹6.32 lakh** in 8 weeks), while day orders make **₹97.17**.
 
 Free delivery looked helpful over all 8 weeks (**+14.85%** more night orders), but it only created excitement at launch (**+36.6%** in Week 9) and wore off to **−0.03%** by Week 16. It gave away **₹3.94 lakh** in fees and did **not** make people order more during the day.
 
@@ -425,14 +427,51 @@ Over all 8 weeks, free delivery looked good at first — customers placed **14.8
 
 ---
 
-## M6. CFO Memo (Summary)
-See standalone 1-page printable memo: **[reports/CFO_Memo.pdf](./CFO_Memo.pdf)**. Decision: **Fix & Focus** — bring back ₹25 fee, keep Bengaluru (+₹72.6k) & Mumbai (−₹9.1k), test Hyderabad 4→2 (hurdle **86.1%** kept vs pausing both cities for **+₹63.5k**), and fix night packing refunds.
+## M6. CFO Memo (Full 1-Page Memo)
+**To:** CFO  |  **From:** Data Analytics  |  **Date:** 22 Dec 2026  |  **Data:** 28 Sep – 22 Nov 2026 (29,343 night orders, 42,000 users)
+
+### Decision: Fix and Focus (Do Not Shut Down — Stop Free Delivery)
+1. **Stop free night delivery now** and bring back the **₹25 fee** for everyone (saves **₹3.94 lakh** every 8 weeks).
+2. **Keep Bengaluru and Mumbai open (4 night stores each) at ₹25.** Bengaluru makes **+₹72.6k** and Mumbai is almost break-even (**−₹9.1k**).
+3. **Test cutting Gurugram and Hyderabad from 4 night stores to 2.** Pilot Hyderabad first; pause both cities if orders kept drop below **86.1%** (overall break-even: **75.5%**).
+4. **Fix night packing quality** to bring refunds from **4.62%** toward the day rate of **2.99%**.
+
+### Three Key Findings
+1. **Fixed store costs and free delivery cause the loss — not Bengaluru.** Keeping 16 stores open at night costs **₹20.6 lakh** in 8 weeks (**₹2,300/store-night**). With ₹25 back, a store needs **37.1 orders/night** to break even (vs **61.7** at ₹0). Bengaluru gets **42.4/night (+₹72.6k)** and Mumbai **36.5/night (−₹9.1k)**. Gurugram (**21.4/night, −₹222.5k**) and Hyderabad (**21.6/night, −₹209.3k**) drive all remaining losses.
+2. **Free delivery stopped working after Week 9.** Both groups started equal (50.2% vs 49.8%). The 8-week average showed **+14.85%** more night orders, but week by week it fell from **+36.6%** (Week 9) to **−0.03%** (Week 16). It did not bring in more new night buyers overall (**21.5% vs 21.2%**), and total profit fell **₹14.16 per customer**.
+3. **No day-order lift, and too many night refunds.** Customers paying ₹25 still reorder **83.3%** of the time, so free delivery is not needed for repeat orders. Night users did not clearly order more during the day (**+0.033 orders** in 8 weeks, too small to count). Night orders are refunded **1.5× more** even when on time (**4.68% vs 4.40%** late) — a packing issue, not slow riders.
+
+### 8-Week & Yearly Options (At ₹25 Fee)
+| Option | Stores | 8-Wk Orders | 8-Wk Profit | Per Year |
+| --- | --- | --- | --- | --- |
+| Today (50% free, 16 stores) | 16 | 29,343 | −₹631,513 | −₹4,116,114 |
+| Bring back ₹25 fee (16 stores) | 16 | 27,305 | −₹368,266 | −₹2,400,302 |
+| GUR/HYD 4→2 (85% orders kept) | 12 | 25,861 | +₹57,140 | +₹372,430 |
+| Target: GUR/HYD 4→2 (100% kept) | 12 | 27,305 | +₹146,934 | +₹957,698 |
+| Fallback: Pause GUR/HYD (8 stores) | 8 | 17,678 | +₹63,505 | +₹413,913 |
+
+### Key Risks & 90-Day Plan
+- **Losing customers after closing stores:** Cutting GUR/HYD 4→2 beats pausing both cities (**+₹63.5k**) only if **86.1%+** of orders stay. Pilot Hyderabad 4 weeks first; keep on-time delivery above **78%**.
+- **Long-term habit past 8 weeks:** Keep Bengaluru and Mumbai open and watch 90–180 day repeat orders before bigger cuts.
+- **Untested fees above ₹25:** Only ₹0 and ₹25 were tested. Test ₹30 in 2 Bengaluru stores first.
+- **Days 1–30:** Reinstate ₹25 fee; start night packing audit; prepare Hyderabad 2-hub pilot. **Days 31–60:** Run Hyderabad 4→2 pilot; test ₹30 in 2 BLR stores. **Days 61–90:** Cut Gurugram 4→2 if HYD passes (else pause both); review Mumbai 4→3 and NIGHT15 coupon.
 
 ---
 
 ## M7. AI Judgment — Specific & Honest
-AI helped write cleaning code, SQL queries, forecast checks, charts, the Streamlit app, and report layouts much faster. **Every number and chart was checked independently** — comparing SQL vs Python automatically, inspecting raw edge rows, comparing against a second AI run, and opening every rendered PDF page.
 
+### 1. Where AI Helped
+- **Data cleaning & SQL:** Built the repeatable Python cleaning pipeline, materialized indexed SQLite views/tables, and wrote all 12 SQL verification queries.
+- **Statistics & modeling:** Implemented 2,000-draw stratified bootstrap confidence intervals, CUPED variance reduction, clustered panel regression for weekly decay, and the 4-model 14-day holdout forecast backtest.
+- **Delivery:** Generated all 11 charts, built the 7-tab Streamlit dashboard (including the Ask the Data SQL engine), and rendered the styled HTML-to-PDF report.
+
+### 2. How Every Result Was Verified
+- **SQL vs Python cross-check:** Automated `assert` statements compare every single one of the 12 SQLite queries against independent pandas calculations (0 errors).
+- **Independent raw-CSV recount:** Re-ran all 12 answers from raw `orders.csv` without using any cached database or parquet file — matched to 4 decimal places.
+- **Data invariants:** Checked `source_system == 'legacy_pos'` matches ISO-`Z` timestamps (**0 mismatches**), all **3,702 duplicate pairs** have multiplicity 2 with identical normalized business fields, all cleaned cities match `stores.csv` and `riders.csv` (**0 mismatches**), and all **10,005 refund rows** are stamped exactly **+21,600 seconds (+6 hours)** after their parent order.
+- **Visual & interactive checks:** Visually inspected rendered PDF pages and PNG charts, stress-tested Streamlit widgets with `AppTest`, and executed all 13 Ask the Data queries live.
+
+### 3. Seven Specific Errors Caught
 | What AI / First Pass Got Wrong | How I Caught & Fixed It | Why It Mattered |
 | --- | --- | --- |
 | Naive drop_duplicates() | Checked order_id uniqueness after fixing city names and UTC→IST. | Caught 2,569 hidden duplicates (true count: 3,702, not 1,133). |
@@ -443,12 +482,24 @@ AI helped write cleaning code, SQL queries, forecast checks, charts, the Streaml
 | SQLite slow views & OLS NaN crash | Timed every query and ran every model end-to-end. | Cut query time from >180s to <0.25s and fixed a pandas index mismatch. |
 | CFO Memo PDF overflow & chart arrow | Opened and visually checked every rendered PDF page and PNG chart. | Pulled footer back onto Page 1 of 1 and moved label off the bar. |
 
-**What needed human judgment:** Choosing whether to show the literal `cost_sheet.json` profit (`−₹21.52`) or deduct refunds too (`−₹24.36`), and framing the recommendation as a **Fix & Focus turnaround** instead of a simple "shut down vs keep."
+### 4. What Needed Human Judgment
+- Choosing to report the literal `cost_sheet.json` margin (**−₹21.52**) while keeping ex-refund (**−₹24.36**) as a clearly labeled sensitivity rather than blending them silently.
+- Framing the decision as **Fix & Focus** (keep Tier-1, stop free delivery, pilot Tier-2 hubs) rather than a binary shut-down vs keep call.
+- Removing misleading UI signals (green `↑` arrows on refund labels, Day+Night mixed totals without explanation) and keeping prose simple and direct for non-technical readers.
+- Explicitly stating what **8 weeks of data cannot prove** (loyalty past one quarter and price elasticity above ₹25).
 
 ---
 
 ## Bonus 1 — Do Night Users Order More During the Day?
-**No clear proof in 8 weeks.** Across 5 different tests, day orders moved by roughly **zero** (cleanest randomized test: **+0.033 orders**, 95% range −0.026 to +0.091). Do not count on daytime growth to pay for night losses.
+Growth argued that midnight delivery builds a habit that lifts **daytime** orders too. A simple comparison can mislead if heavy shoppers order at both times, so we tested this with **6 progressively stricter methods**:
+1. **Simple comparison** (night buyers vs non-night buyers after launch) → `+0.002` day orders (`p = 0.960`, completely flat).
+2. **Before-vs-after change (DiD)** comparing how each group's day orders changed from Weeks 1–8 to Weeks 9–16 → `−0.053` (`p = 0.089`, slightly negative).
+3. **Adjusted DiD** (controlling for city and account age) → `−0.053` (`p = 0.088`, unchanged).
+4. **Random A/B test (ITT)** measuring whether users given free night delivery placed more day orders → `+0.033` orders (`95% CI: −0.026 to +0.091`, `p = 0.275`, not significant).
+5. **Random A/B before-vs-after (most precise)** → `+0.039` orders (`p = 0.125`; CUPED cuts noise by `40.1%` and still gives `p = 0.112`).
+6. **2SLS / Wald IV ratio** (change in day orders per 1 extra night order) → `+0.338` (`95% CI: −0.311 to +0.992`, wide and inconclusive; note exclusion caveat if free night delivery substitutes for day orders).
+
+**Conclusion:** There is **no reliable proof** in 8 weeks that night delivery increases daytime orders. Do not use expected daytime growth to justify night losses.
 
 | method | estimate | ci_95_lo | ci_95_hi | p_value | interpretation |
 | --- | --- | --- | --- | --- | --- |
@@ -462,8 +513,11 @@ AI helped write cleaning code, SQL queries, forecast checks, charts, the Streaml
 
 ---
 
-## Bonus 2 — Next 4 Weeks of Night Orders (23 Nov – 20 Dec 2026)
-Expect about **3,413 night orders per week (~488/night)** once the ₹25 fee is back. Our best model (**Holt-Winters**) had only **3.10% error** on the 2-week test.
+## Bonus 2 — 4-Week Night Demand Forecast (23 Nov – 20 Dec 2026)
+After the launch excitement in Weeks 9–10 settled down, night demand stayed very steady across all 7 days of the week (no big weekend spike — Mondays through Sundays all average 510–539 orders/night during the test). To avoid picking a model blindly, we **held back the last 2 weeks (Weeks 15–16)** as a real test window and compared **4 forecasting models**:
+- **Holt-Winters (damped trend + weekly pattern)** won with the lowest error (**RMSE = 20.25 orders/day, MAPE = 3.10%**).
+- Because the experiment is ending, we show **two 4-week forecasts**: **14,157 orders** (~3,539/week) if nothing changes, and **13,653 orders** (**~3,413/week, ~488/night**) once all users pay ₹25.
+- **Operational takeaway:** At **488 orders/night**, keeping 4 stores per city leaves Gurugram (`21/night`) and Hyderabad (`22/night`) far below the **37.1 break-even line**, while **2 hub stores per city** lifts all 4 cities safely above break-even (Bengaluru `85`, Mumbai `73`, Gurugram `43`, Hyderabad `43` orders/store-night).
 
 | model | mae | rmse | mape_pct | test_period |
 | --- | --- | --- | --- | --- |
@@ -481,9 +535,128 @@ Expect about **3,413 night orders per week (~488/night)** once the ₹25 fee is 
 | 18 | Mumbai | 1105.5 | 1021.5 | 36.5 | 73.0 |
 | 18 | Gurugram | 638.2 | 599.0 | 21.4 | 42.8 |
 | 18 | Hyderabad | 601.8 | 604.3 | 21.6 | 43.2 |
+| 19 | Bengaluru | 1193.4 | 1188.3 | 42.4 | 84.9 |
+| 19 | Mumbai | 1104.8 | 1021.5 | 36.5 | 73.0 |
+| 19 | Gurugram | 637.8 | 599.0 | 21.4 | 42.8 |
+| 19 | Hyderabad | 601.4 | 604.3 | 21.6 | 43.2 |
+| 20 | Bengaluru | 1192.9 | 1188.3 | 42.4 | 84.9 |
+| 20 | Mumbai | 1104.4 | 1021.5 | 36.5 | 73.0 |
+| 20 | Gurugram | 637.5 | 599.0 | 21.4 | 42.8 |
+| 20 | Hyderabad | 601.2 | 604.3 | 21.6 | 43.2 |
 ![4-Week Forecast](../outputs/charts/11_bonus2_forecast.png)
 
 ---
 
-## Bonus 3 — Ask the Data Chat
-Live inside Tab 7 of the [Streamlit Dashboard](https://zippto-night-owl-answers-hjgkoaubdmqrzj9bpccaah.streamlit.app/). Converts natural-language questions into read-only SQLite queries (city profit, stores, riders, late orders, refunds, weekly lift, promos, day-of-week demand, and cleanup counts).
+## Bonus 3 — "Ask the Data" Natural-Language SQL Chat
+To let anyone ask follow-up questions **without risking AI hallucinations or made-up numbers**, we built a deterministic natural-language-to-SQL engine (`src/ask_data.py`). Every question follows a 4-step pipeline:
+1. **Detect intent & city** (keywords + city aliases like `Bangalore` → `Bengaluru`).
+2. **Select a parameterized read-only SQLite query** (never lets user text mutate the DB).
+3. **Run directly on the cleaned 316,981-row SQLite database** (`outputs/zippto.db`).
+4. **Return the exact SQL, live table, and chart** (transparent and auditable).
+
+### Supported Question Categories (12 Intents)
+| Question Type | Trigger Words | What Query Returns |
+| --- | --- | --- |
+| Data cleanup counts | duplicates, utc, test, clean, raw | Returns raw rows, duplicates removed, UTC rows, test orders, refunds, and final delivered count. |
+| City profit & GMV | city, gmv, worst, lose, Bengaluru/Mumbai/Gurugram/Hyderabad | Ranks cities by sales, night profit before/after store cost, and on-time %. |
+| Store economics | store, store_id | Breaks down all 16 night-enabled stores (orders/night, fixed cost/order, 8-week profit). |
+| Night vs Day summary | night vs day, compare, overview | Orders, share %, sales, basket size, on-time %, refunds, revenue, and profit per order. |
+| Weekly free-delivery lift | week + lift/free/control/novelty | Week 9 to 16 orders and % lift comparing ₹0 fee vs ₹25 fee. |
+| A/B test totals | experiment, free delivery, control, A/B | 8-week buyers, conversion %, orders/user, fee, and profit before store cost. |
+| Hourly breakdown | hour, midnight, 1 am, 2 am, 3 am | Hour-by-hour orders, basket size, rider pay, on-time %, refunds, and profit. |
+| Promo codes | promo, NIGHT15, SAVE15, discount | Compares orders, discount, fee, refund %, and profit across promo codes. |
+| Repeat rates | repeat, habit, loyalty, frequency | Night buyers, 2+ repeat buyers, repeat %, and average orders per buyer by city and group. |
+| Refunds (on-time vs late) | refund, return, missing | Splits night and day refunds by on-time vs late deliveries. |
+| Late deliveries / SLA | late, delay, on-time, minute | Average promised vs actual minutes, on-time %, and late order count by city. |
+| Top riders & weekday demand | rider / day of week / weekend | Top 10 riders by orders/speed/refunds, or night demand across Monday–Sunday. |
+
+### Three Live Executed Examples
+### Example 1: "Who are the top 10 riders by night orders?"
+Top 10 riders by night orders since launch:
+
+```sql
+SELECT
+    d.rider_id,
+    d.city,
+    COUNT(*) AS orders,
+    ROUND(AVG(d.delivered_minutes), 1) AS avg_delivery_mins,
+    ROUND(100.0 * AVG(d.is_on_time), 2) AS on_time_pct,
+    ROUND(100.0 * SUM(CASE WHEN d.refund_amount > 0 THEN 1 ELSE 0 END) / COUNT(*), 2) AS refund_order_pct
+FROM v_delivered_orders d
+WHERE d.since_launch = 1 AND d.is_night = 1
+GROUP BY d.rider_id, d.city
+ORDER BY orders DESC
+LIMIT 10;
+```
+
+| rider_id | city | orders | avg_delivery_mins | on_time_pct | refund_order_pct |
+| --- | --- | --- | --- | --- | --- |
+| RBEN028 | Bengaluru | 203 | 12.4 | 84.24 | 4.93 |
+| RBEN003 | Bengaluru | 194 | 12.6 | 75.26 | 3.61 |
+| RBEN054 | Bengaluru | 194 | 13.0 | 74.23 | 6.19 |
+| RBEN037 | Bengaluru | 192 | 12.6 | 78.65 | 2.6 |
+| RBEN049 | Bengaluru | 189 | 12.6 | 79.89 | 2.65 |
+| RBEN035 | Bengaluru | 188 | 12.7 | 79.26 | 3.72 |
+| RBEN017 | Bengaluru | 184 | 12.3 | 79.89 | 9.24 |
+| RBEN040 | Bengaluru | 184 | 12.7 | 75.0 | 2.17 |
+| RBEN023 | Bengaluru | 182 | 12.5 | 82.97 | 3.3 |
+| RBEN056 | Bengaluru | 182 | 12.4 | 82.42 | 3.85 |
+
+### Example 2: "Why are night refunds higher? Compare on-time vs late refunds"
+Refund rates for on-time vs late orders (night refunds stay high even when delivered on time):
+
+```sql
+SELECT
+    d.day_part,
+    CASE WHEN d.is_on_time = 1 THEN 'On-time' ELSE 'Late' END AS delivery_status,
+    COUNT(*) AS orders,
+    SUM(CASE WHEN d.refund_amount > 0 THEN 1 ELSE 0 END) AS refunded_orders,
+    ROUND(100.0 * SUM(CASE WHEN d.refund_amount > 0 THEN 1 ELSE 0 END) / COUNT(*), 2) AS refund_order_pct,
+    ROUND(100.0 * SUM(d.refund_amount) / SUM(d.gmv), 2) AS refund_gmv_pct
+FROM v_delivered_orders d
+WHERE d.since_launch = 1
+GROUP BY d.day_part, d.is_on_time
+ORDER BY d.day_part DESC, d.is_on_time DESC;
+```
+
+| day_part | delivery_status | orders | refunded_orders | refund_order_pct | refund_gmv_pct |
+| --- | --- | --- | --- | --- | --- |
+| night | On-time | 23566 | 1103 | 4.68 | 2.71 |
+| night | Late | 5777 | 254 | 4.4 | 2.74 |
+| day | On-time | 96136 | 2913 | 3.03 | 1.82 |
+| day | Late | 48247 | 1407 | 2.92 | 1.79 |
+
+### Example 3: "Show night orders by day of the week"
+Night orders by day of the week (demand is steady across all 7 days):
+
+```sql
+SELECT
+    CASE CAST(STRFTIME('%w', d.order_date) AS INTEGER)
+        WHEN 0 THEN '7 - Sunday'
+        WHEN 1 THEN '1 - Monday'
+        WHEN 2 THEN '2 - Tuesday'
+        WHEN 3 THEN '3 - Wednesday'
+        WHEN 4 THEN '4 - Thursday'
+        WHEN 5 THEN '5 - Friday'
+        WHEN 6 THEN '6 - Saturday'
+    END AS day_of_week,
+    COUNT(*) AS night_orders,
+    ROUND(COUNT(*) / 8.0, 1) AS avg_per_night,
+    ROUND(AVG(d.gmv), 2) AS aov_gmv,
+    ROUND(100.0 * AVG(d.is_on_time), 2) AS on_time_pct
+FROM v_delivered_orders d
+WHERE d.since_launch = 1 AND d.is_night = 1
+GROUP BY day_of_week
+ORDER BY day_of_week;
+```
+
+| day_of_week | night_orders | avg_per_night | aov_gmv | on_time_pct |
+| --- | --- | --- | --- | --- |
+| 1 - Monday | 4134 | 516.8 | 477.01 | 80.36 |
+| 2 - Tuesday | 4240 | 530.0 | 468.57 | 80.61 |
+| 3 - Wednesday | 4308 | 538.5 | 475.29 | 78.92 |
+| 4 - Thursday | 4076 | 509.5 | 474.58 | 80.67 |
+| 5 - Friday | 4210 | 526.3 | 477.94 | 81.26 |
+| 6 - Saturday | 4166 | 520.8 | 473.56 | 80.84 |
+| 7 - Sunday | 4209 | 526.1 | 478.62 | 79.57 |
+

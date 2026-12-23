@@ -349,7 +349,7 @@ cm_order_col = "cm" if margin_mode.startswith("cost_sheet") else "cm_ex_refund"
 st.markdown(
     """
     <div class="masthead">
-        <div class="masthead-kicker">Zippto Night Owl &nbsp;·&nbsp; Decision Review &nbsp;·&nbsp; 4 Cities, 8 Weeks Post-Launch</div>
+        <div class="masthead-kicker">Zippto Night Owl &nbsp;·&nbsp; Decision Review &nbsp;·&nbsp; 4 Cities, 16 Weeks</div>
         <h1>Should Zippto keep midnight delivery — and free night delivery?</h1>
         <p class="masthead-sub">
             Right now, night delivery <span class="neg">loses ₹21.52 per order</span>
@@ -358,6 +358,11 @@ st.markdown(
             The fix is simple: <span class="pos">stop free night delivery</span>,
             keep <span class="pos">Bengaluru and Mumbai</span> running at <span class="key">₹25</span>,
             and test reducing <span class="warn">Gurugram and Hyderabad from 4 night stores to 2</span>.
+        </p>
+        <p style="font-size:0.84rem; color:#667085; margin:8px 0 0 0; line-height:1.45;">
+            <b>About this data:</b> 16 weeks (3 Aug–22 Nov 2026) · 4 cities · 28 dark stores (16 open at night) · 240 riders · 42,000 customers.
+            Weeks 1–8 had day orders only (6 AM–midnight). On 28 Sep 2026 (Week 9), midnight–4 AM opened and customers were split randomly:
+            21,098 got ₹0 night delivery and 20,902 paid ₹25.
         </p>
     </div>
     """,
@@ -496,12 +501,10 @@ with tabs[1]:
     story_card(
         "Are night orders making money?",
         "Right now, no — but Tier-1 cities work once the ₹25 fee comes back.",
-        'Zippto <span class="neg">loses ₹21.52</span> on every night order '
-        '(total loss: <span class="neg">₹6.32 lakh</span> in 8 weeks), while day orders make '
-        '<span class="pos">₹97.17</span>. The main reason is the <span class="key">₹2,300 fixed cost</span> '
-        'per store every night — plus the <span class="neg">₹25 free delivery waiver</span>. '
-        'With the ₹25 fee back, <span class="pos">Bengaluru makes money (+₹72.6k)</span> and '
-        '<span class="warn">Mumbai is almost break-even (−₹9.1k)</span>. '
+        'Per order math: on an average <span class="key">₹475 night basket</span> minus ₹11 coupon, Zippto keeps 22% (<span class="key">₹102</span>) plus <span class="key">₹12</span> delivery fee = <span class="key">₹114 earned</span>. '
+        'Subtract <span class="neg">₹58 rider pay</span>, ₹7 bag, and <span class="neg">₹70 fixed night store cost</span> (₹2,300/store-night across 896 store-nights) = '
+        '<span class="neg">−₹21.52 loss per night order</span> (total loss: <span class="neg">₹6.32 lakh</span> in 8 weeks), while day orders make <span class="pos">₹97.17</span>. '
+        'With the ₹25 fee back, <span class="pos">Bengaluru makes +₹72.6k</span> and <span class="warn">Mumbai is almost break-even (−₹9.1k)</span>. '
         '<span class="neg">Gurugram and Hyderabad still lose money</span> because they do not get enough orders per store at night.',
         '<span class="pos">Keep Bengaluru and Mumbai running at ₹25.</span> '
         'Test reducing Gurugram and Hyderabad from <span class="key">4 night stores to 2</span> '
@@ -636,6 +639,7 @@ with tabs[2]:
     story_card(
         "What happened with free night delivery?",
         "The extra orders wore off in 8 weeks — free delivery just gave away fees.",
+        'In this A/B test, <span class="key">21,098 customers got ₹0 night delivery</span> and <span class="key">20,902 paid ₹25</span> (all daytime fees stayed ₹15 for both groups). '
         'Over the full 8 weeks, free delivery looked good at first — customers placed '
         '<span class="key">14.85% more night orders</span>. But week by week, the extra orders did not last. '
         'They were <span class="key">36.6% higher in Week 9</span>, then fell every week down to '
@@ -735,7 +739,8 @@ with tabs[4]:
     story_card(
         "Why we cleaned the data before trusting any number",
         "Three hidden data mistakes would have given the wrong answer.",
-        'The raw file has <span class="key">340,249 rows</span>, leaving <span class="pos">316,981 real delivered orders</span>. '
+        'The raw <code>orders.csv</code> file mixes two systems (<code>app</code> in IST and <code>legacy_pos</code> in UTC), repeated records, test QA orders, cancellations, and negative refund rows. '
+        'Starting from <span class="key">340,249 raw rows</span>, cleaning leaves <span class="pos">316,981 real delivered orders</span>. '
         'First, a simple duplicate check finds only <span class="warn">1,133 copies</span> — it misses '
         '<span class="neg">2,569 hidden copies</span> caused by city nicknames or different time zones. '
         'Second, <span class="key">102,224 rows</span> are saved in UTC instead of IST, which moves '

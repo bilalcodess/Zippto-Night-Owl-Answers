@@ -15,9 +15,13 @@ import base64
 import html
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src import ask_data
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLES = ROOT / "outputs" / "tables"
@@ -173,6 +177,36 @@ Right now, Zippto loses **₹21.52 on every night order** (total loss: **₹6.32
 
   .mid {{ display: grid; grid-template-columns: 1.05fr 1fr; gap: 9px; margin-bottom: 6px; align-items: start; }}
   .mid img {{ width: 100%; border: 1px solid #E5E1D8; }}
+  .mid table td:nth-child(4), .mid table td:nth-child(5) {{ white-space: nowrap; }}
+  tr.row-hi td {{ background: #F0FDF4; font-weight: 700; color: #067647; }}
+  tr.row-fb td {{ background: #EFF6FF; font-weight: 600; color: #1D4ED8; }}
+  .cfo-page {{ font-size: 7.8pt; line-height: 1.3; page-break-inside: avoid; }}
+  .cfo-top {{ border-top: 3.5px solid #1A1D21; border-bottom: 1px solid #D6D1C6; padding: 7px 0 6px 0; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: flex-end; }}
+  .cfo-top h2 {{ border: none; margin: 0 0 2px 0; padding: 0; font-size: 14.5pt; line-height: 1.12; }}
+  .cfo-stamp {{ border: 1.8px solid #0F5132; color: #0F5132; font-weight: 700; font-size: 7.6pt; padding: 4px 10px; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; background: #F0FDF4; }}
+  .cfo-kpis {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 6px; }}
+  .cfo-kpi {{ background: #FAF8F4; border: 1px solid #E5E1D8; border-top: 2px solid #D6D1C6; padding: 4.5px 5px; text-align: center; }}
+  .cfo-kpi .v {{ font-family: Georgia, serif; font-size: 10.6pt; font-weight: 700; color: #1A1D21; }}
+  .cfo-kpi .v.r {{ color: #B42318; }} .cfo-kpi .v.g {{ color: #067647; }} .cfo-kpi .v.b {{ color: #1D4ED8; }}
+  .cfo-kpi .l {{ font-size: 6pt; color: #667085; text-transform: uppercase; font-weight: 600; margin-top: 1px; }}
+  .cfo-lead {{ background: #FAF8F4; border: 1px solid #E5E1D8; border-left: 4px solid #0F5132; padding: 5.5px 9px; margin-bottom: 6px; font-size: 7.7pt; }}
+  .cfo-lead ol {{ margin: 2px 0 0 15px; padding: 0; }} .cfo-lead li {{ margin-bottom: 1.5px; }}
+  .cfo-cols3 {{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 6px; }}
+  .cfo-card {{ border: 1px solid #E5E1D8; background: #FFFFFF; padding: 5.5px 7px; }}
+  .cfo-card .ck {{ font-size: 6pt; text-transform: uppercase; letter-spacing: 0.06em; color: #667085; font-weight: 700; margin-bottom: 1.5px; }}
+  .cfo-card h4 {{ font-family: Georgia, serif; font-size: 8.1pt; color: #1A1D21; margin: 0 0 2px 0; }}
+  .cfo-card p {{ margin: 0; font-size: 7.05pt; line-height: 1.33; }}
+  .cfo-mid {{ display: grid; grid-template-columns: 1.05fr 1fr; gap: 8px; margin-bottom: 6px; align-items: start; }}
+  .cfo-mid img {{ width: 100%; border: 1px solid #E5E1D8; }}
+  .cfo-mid table td:nth-child(4), .cfo-mid table td:nth-child(5) {{ white-space: nowrap; }}
+  .cfo-page table {{ font-size: 6.9pt; margin: 3px 0; }}
+  .cfo-page th {{ padding: 3px 4.5px; }}
+  .cfo-page td {{ padding: 2.5px 4.5px; }}
+  .cfo-page h3 {{ font-size: 9pt; margin: 6px 0 3px 0; border-bottom: 1px solid #D6D1C6; padding-bottom: 1.5px; }}
+  .cfo-risk {{ border: 1px solid #E5E1D8; border-top: 2.5px solid #B54708; padding: 4.5px 6.5px; font-size: 6.9pt; background: #FFFCF5; }}
+  .cfo-risk b {{ color: #B54708; display: block; margin-bottom: 1.5px; font-size: 7.1pt; }}
+  .b3-box {{ border: 1px solid #E5E1D8; background: #FFFFFF; padding: 7px 10px; margin: 7px 0; page-break-inside: avoid; }}
+  .b3-q {{ font-family: Georgia, serif; font-size: 8.9pt; font-weight: 700; color: #1A1D21; margin-bottom: 3px; }}
   table {{ width: 100%; border-collapse: collapse; font-size: 7.15pt; }}
   th {{ background: #F2EFE9; color: #1A1D21; text-align: left; padding: 3.5px 5px; font-weight: 700; border-top: 1.5px solid #1A1D21; border-bottom: 1px solid #D6D1C6; }}
   td {{ padding: 3px 5px; border-bottom: 1px solid #EFECE6; color: #2D3138; }}
@@ -349,13 +383,80 @@ def build_full_report(ctx: dict) -> None:
         for r in ans.itertuples()
     ]
 
+    # Build full CFO scenario table (shared between PDF M6 full page and MD)
+    cfo_sc_rows = []
+    for idx, label in [
+        (0, "Today (50% free, 16 stores)"),
+        (1, "Bring back ₹25 fee (16 stores)"),
+        (3, "GUR/HYD 4→2 (85% orders kept)"),
+        (2, "Target: GUR/HYD 4→2 (100% kept)"),
+        (6, "Fallback: Pause GUR/HYD (8 stores)"),
+    ]:
+        rr = ue_sc.iloc[idx]
+        cfo_sc_rows.append({
+            "Option": label,
+            "Stores": int(rr["night_stores"]),
+            "8-Wk Orders": f"{int(rr['est_8wk_orders']):,}",
+            "8-Wk Profit": f"+₹{rr['pnl_8wk']:,.0f}" if rr["pnl_8wk"] >= 0 else f"−₹{abs(rr['pnl_8wk']):,.0f}",
+            "Per Year": f"+₹{rr['annualized_pnl']:,.0f}" if rr["annualized_pnl"] >= 0 else f"−₹{abs(rr['annualized_pnl']):,.0f}",
+        })
+    cfo_sc_df = pd.DataFrame(cfo_sc_rows)
+
+    def df_to_cfo_html(df: pd.DataFrame) -> str:
+        heads = "".join(f"<th>{html.escape(str(c))}</th>" for c in df.columns)
+        rhtml = []
+        for i, (_, rv) in enumerate(df.iterrows()):
+            cls = ' class="row-hi"' if i == 3 else (' class="row-fb"' if i == 4 else "")
+            cells = "".join(f"<td>{html.escape(str(v))}</td>" for v in rv.values)
+            rhtml.append(f"<tr{cls}>{cells}</tr>")
+        return f'<table><thead><tr>{heads}</tr></thead><tbody>{"".join(rhtml)}</tbody></table>'
+
+    # Execute 3 live Bonus 3 "Ask the Data" sample queries straight from outputs/zippto.db!
+    b3_prompts = [
+        "Who are the top 10 riders by night orders?",
+        "Why are night refunds higher? Compare on-time vs late refunds",
+        "Show night orders by day of the week",
+    ]
+    b3_results = [ask_data.ask(q, ROOT / "outputs" / "zippto.db") for q in b3_prompts]
+    b3_md_blocks = []
+    b3_html_blocks = []
+    for i, res in enumerate(b3_results, 1):
+        b3_md_blocks.append(
+            f"### Example {i}: \"{res['question']}\"\n"
+            f"{res['intro']}\n\n```sql\n{res['sql']}\n```\n\n{df_to_md_table(res['df'])}\n"
+        )
+        b3_html_blocks.append(
+            f'<div class="b3-box">'
+            f'<div class="b3-q">Example {i}: &ldquo;{html.escape(res["question"])}&rdquo;</div>'
+            f'<p style="font-size:7.6pt; margin:0 0 4px 0; color:#475467;">{html.escape(res["intro"])}</p>'
+            f'<pre style="margin-bottom:5px;"><code>{html.escape(res["sql"])}</code></pre>'
+            f'{df_to_html_table(res["df"])}'
+            f'</div>'
+        )
+    b3_topics_df = pd.DataFrame([
+        ["Data cleanup counts", "duplicates, utc, test, clean, raw", "Returns raw rows, duplicates removed, UTC rows, test orders, refunds, and final delivered count."],
+        ["City profit & GMV", "city, gmv, worst, lose, Bengaluru/Mumbai/Gurugram/Hyderabad", "Ranks cities by sales, night profit before/after store cost, and on-time %."],
+        ["Store economics", "store, store_id", "Breaks down all 16 night-enabled stores (orders/night, fixed cost/order, 8-week profit)."],
+        ["Night vs Day summary", "night vs day, compare, overview", "Orders, share %, sales, basket size, on-time %, refunds, revenue, and profit per order."],
+        ["Weekly free-delivery lift", "week + lift/free/control/novelty", "Week 9 to 16 orders and % lift comparing ₹0 fee vs ₹25 fee."],
+        ["A/B test totals", "experiment, free delivery, control, A/B", "8-week buyers, conversion %, orders/user, fee, and profit before store cost."],
+        ["Hourly breakdown", "hour, midnight, 1 am, 2 am, 3 am", "Hour-by-hour orders, basket size, rider pay, on-time %, refunds, and profit."],
+        ["Promo codes", "promo, NIGHT15, SAVE15, discount", "Compares orders, discount, fee, refund %, and profit across promo codes."],
+        ["Repeat rates", "repeat, habit, loyalty, frequency", "Night buyers, 2+ repeat buyers, repeat %, and average orders per buyer by city and group."],
+        ["Refunds (on-time vs late)", "refund, return, missing", "Splits night and day refunds by on-time vs late deliveries."],
+        ["Late deliveries / SLA", "late, delay, on-time, minute", "Average promised vs actual minutes, on-time %, and late order count by city."],
+        ["Top riders & weekday demand", "rider / day of week / weekend", "Top 10 riders by orders/speed/refunds, or night demand across Monday–Sunday."],
+    ], columns=["Question Type", "Trigger Words", "What Query Returns"])
+
     md_text = f"""# Zippto Night Owl (v1.1) — Complete Analysis Report
 
 **Quick Links:** [Live Dashboard]({LIVE_DASHBOARD_URL}) · [Public Report PDF]({DRIVE_REPORT_URL}) · [GitHub Repo]({GITHUB_URL}) · [1-Page CFO Memo](./CFO_Memo.pdf)
 
 ## Executive Summary
 
-Zippto started midnight-to-4 AM delivery across 4 cities 8 weeks ago and gave free delivery to half of its users. **Right now, night orders lose ₹21.52 each** (total loss: **₹6.32 lakh** in 8 weeks), while day orders make **₹97.17**.
+**About this data:** The dataset covers **16 weeks (3 Aug – 22 Nov 2026)** across **4 cities** (Bengaluru, Mumbai, Gurugram, Hyderabad), **28 dark stores** (16 open at night), **240 riders**, and **42,000 customers**. In Weeks 1–8, Zippto delivered only during the day (6 AM–midnight). On **28 Sep 2026 (Week 9)**, Zippto started midnight–4 AM delivery and randomly split all 42,000 customers in half: **21,098 got ₹0 night delivery** and **20,902 paid ₹25**.
+
+Zippto added midnight-to-4 AM delivery across 4 cities 8 weeks ago and gave free delivery to half of its users. **Right now, night orders lose ₹21.52 each** (total loss: **₹6.32 lakh** in 8 weeks), while day orders make **₹97.17**.
 
 Free delivery looked helpful over all 8 weeks (**+14.85%** more night orders), but it only created excitement at launch (**+36.6%** in Week 9) and wore off to **−0.03%** by Week 16. It gave away **₹3.94 lakh** in fees and did **not** make people order more during the day.
 
@@ -432,39 +533,95 @@ Over all 8 weeks, free delivery looked good at first — customers placed **14.8
 
 ---
 
-## M6. CFO Memo (Summary)
-See standalone 1-page printable memo: **[reports/CFO_Memo.pdf](./CFO_Memo.pdf)**. Decision: **Fix & Focus** — bring back ₹25 fee, keep Bengaluru (+₹72.6k) & Mumbai (−₹9.1k), test Hyderabad 4→2 (hurdle **86.1%** kept vs pausing both cities for **+₹63.5k**), and fix night packing refunds.
+## M6. CFO Memo (Full 1-Page Memo)
+**To:** CFO  |  **From:** Data Analytics  |  **Date:** 22 Dec 2026  |  **Data:** 28 Sep – 22 Nov 2026 (29,343 night orders, 42,000 users)
+
+### Decision: Fix and Focus (Do Not Shut Down — Stop Free Delivery)
+1. **Stop free night delivery now** and bring back the **₹25 fee** for everyone (saves **₹3.94 lakh** every 8 weeks).
+2. **Keep Bengaluru and Mumbai open (4 night stores each) at ₹25.** Bengaluru makes **+₹72.6k** and Mumbai is almost break-even (**−₹9.1k**).
+3. **Test cutting Gurugram and Hyderabad from 4 night stores to 2.** Pilot Hyderabad first; pause both cities if orders kept drop below **86.1%** (overall break-even: **75.5%**).
+4. **Fix night packing quality** to bring refunds from **4.62%** toward the day rate of **2.99%**.
+
+### Three Key Findings
+1. **Fixed store costs and free delivery cause the loss — not Bengaluru.** Keeping 16 stores open at night costs **₹20.6 lakh** in 8 weeks (**₹2,300/store-night**). With ₹25 back, a store needs **37.1 orders/night** to break even (vs **61.7** at ₹0). Bengaluru gets **42.4/night (+₹72.6k)** and Mumbai **36.5/night (−₹9.1k)**. Gurugram (**21.4/night, −₹222.5k**) and Hyderabad (**21.6/night, −₹209.3k**) drive all remaining losses.
+2. **Free delivery stopped working after Week 9.** Both groups started equal (50.2% vs 49.8%). The 8-week average showed **+14.85%** more night orders, but week by week it fell from **+36.6%** (Week 9) to **−0.03%** (Week 16). It did not bring in more new night buyers overall (**21.5% vs 21.2%**), and total profit fell **₹14.16 per customer**.
+3. **No day-order lift, and too many night refunds.** Customers paying ₹25 still reorder **83.3%** of the time, so free delivery is not needed for repeat orders. Night users did not clearly order more during the day (**+0.033 orders** in 8 weeks, too small to count). Night orders are refunded **1.5× more** even when on time (**4.68% vs 4.40%** late) — a packing issue, not slow riders.
+
+### 8-Week & Yearly Options (At ₹25 Fee)
+{df_to_md_table(cfo_sc_df)}
+
+### Key Risks & 90-Day Plan
+- **Losing customers after closing stores:** Cutting GUR/HYD 4→2 beats pausing both cities (**+₹63.5k**) only if **86.1%+** of orders stay. Pilot Hyderabad 4 weeks first; keep on-time delivery above **78%**.
+- **Long-term habit past 8 weeks:** Keep Bengaluru and Mumbai open and watch 90–180 day repeat orders before bigger cuts.
+- **Untested fees above ₹25:** Only ₹0 and ₹25 were tested. Test ₹30 in 2 Bengaluru stores first.
+- **Days 1–30:** Reinstate ₹25 fee; start night packing audit; prepare Hyderabad 2-hub pilot. **Days 31–60:** Run Hyderabad 4→2 pilot; test ₹30 in 2 BLR stores. **Days 61–90:** Cut Gurugram 4→2 if HYD passes (else pause both); review Mumbai 4→3 and NIGHT15 coupon.
 
 ---
 
 ## M7. AI Judgment — Specific & Honest
-AI helped write cleaning code, SQL queries, forecast checks, charts, the Streamlit app, and report layouts much faster. **Every number and chart was checked independently** — comparing SQL vs Python automatically, inspecting raw edge rows, comparing against a second AI run, and opening every rendered PDF page.
 
+### 1. Where AI Helped
+- **Data cleaning & SQL:** Built the repeatable Python cleaning pipeline, materialized indexed SQLite views/tables, and wrote all 12 SQL verification queries.
+- **Statistics & modeling:** Implemented 2,000-draw stratified bootstrap confidence intervals, CUPED variance reduction, clustered panel regression for weekly decay, and the 4-model 14-day holdout forecast backtest.
+- **Delivery:** Generated all 11 charts, built the 7-tab Streamlit dashboard (including the Ask the Data SQL engine), and rendered the styled HTML-to-PDF report.
+
+### 2. How Every Result Was Verified
+- **SQL vs Python cross-check:** Automated `assert` statements compare every single one of the 12 SQLite queries against independent pandas calculations (0 errors).
+- **Independent raw-CSV recount:** Re-ran all 12 answers from raw `orders.csv` without using any cached database or parquet file — matched to 4 decimal places.
+- **Data invariants:** Checked `source_system == 'legacy_pos'` matches ISO-`Z` timestamps (**0 mismatches**), all **3,702 duplicate pairs** have multiplicity 2 with identical normalized business fields, all cleaned cities match `stores.csv` and `riders.csv` (**0 mismatches**), and all **10,005 refund rows** are stamped exactly **+21,600 seconds (+6 hours)** after their parent order.
+- **Visual & interactive checks:** Visually inspected rendered PDF pages and PNG charts, stress-tested Streamlit widgets with `AppTest`, and executed all 13 Ask the Data queries live.
+
+### 3. Seven Specific Errors Caught
 {df_to_md_table(ai_table)}
 
-**What needed human judgment:** Choosing whether to show the literal `cost_sheet.json` profit (`−₹21.52`) or deduct refunds too (`−₹24.36`), and framing the recommendation as a **Fix & Focus turnaround** instead of a simple "shut down vs keep."
+### 4. What Needed Human Judgment
+- Choosing to report the literal `cost_sheet.json` margin (**−₹21.52**) while keeping ex-refund (**−₹24.36**) as a clearly labeled sensitivity rather than blending them silently.
+- Framing the decision as **Fix & Focus** (keep Tier-1, stop free delivery, pilot Tier-2 hubs) rather than a binary shut-down vs keep call.
+- Removing misleading UI signals (green `↑` arrows on refund labels, Day+Night mixed totals without explanation) and keeping prose simple and direct for non-technical readers.
+- Explicitly stating what **8 weeks of data cannot prove** (loyalty past one quarter and price elasticity above ₹25).
 
 ---
 
 ## Bonus 1 — Do Night Users Order More During the Day?
-**No clear proof in 8 weeks.** Across 5 different tests, day orders moved by roughly **zero** (cleanest randomized test: **+0.033 orders**, 95% range −0.026 to +0.091). Do not count on daytime growth to pay for night losses.
+Growth argued that midnight delivery builds a habit that lifts **daytime** orders too. A simple comparison can mislead if heavy shoppers order at both times, so we tested this with **6 progressively stricter methods**:
+1. **Simple comparison** (night buyers vs non-night buyers after launch) → `+0.002` day orders (`p = 0.960`, completely flat).
+2. **Before-vs-after change (DiD)** comparing how each group's day orders changed from Weeks 1–8 to Weeks 9–16 → `−0.053` (`p = 0.089`, slightly negative).
+3. **Adjusted DiD** (controlling for city and account age) → `−0.053` (`p = 0.088`, unchanged).
+4. **Random A/B test (ITT)** measuring whether users given free night delivery placed more day orders → `+0.033` orders (`95% CI: −0.026 to +0.091`, `p = 0.275`, not significant).
+5. **Random A/B before-vs-after (most precise)** → `+0.039` orders (`p = 0.125`; CUPED cuts noise by `40.1%` and still gives `p = 0.112`).
+6. **2SLS / Wald IV ratio** (change in day orders per 1 extra night order) → `+0.338` (`95% CI: −0.311 to +0.992`, wide and inconclusive; note exclusion caveat if free night delivery substitutes for day orders).
+
+**Conclusion:** There is **no reliable proof** in 8 weeks that night delivery increases daytime orders. Do not use expected daytime growth to justify night losses.
 
 {df_to_md_table(halo.round(4))}
 ![Day Halo Check](../outputs/charts/10_bonus1_day_halo.png)
 
 ---
 
-## Bonus 2 — Next 4 Weeks of Night Orders (23 Nov – 20 Dec 2026)
-Expect about **3,413 night orders per week (~488/night)** once the ₹25 fee is back. Our best model (**Holt-Winters**) had only **3.10% error** on the 2-week test.
+## Bonus 2 — 4-Week Night Demand Forecast (23 Nov – 20 Dec 2026)
+After the launch excitement in Weeks 9–10 settled down, night demand stayed very steady across all 7 days of the week (no big weekend spike — Mondays through Sundays all average 510–539 orders/night during the test). To avoid picking a model blindly, we **held back the last 2 weeks (Weeks 15–16)** as a real test window and compared **4 forecasting models**:
+- **Holt-Winters (damped trend + weekly pattern)** won with the lowest error (**RMSE = 20.25 orders/day, MAPE = 3.10%**).
+- Because the experiment is ending, we show **two 4-week forecasts**: **14,157 orders** (~3,539/week) if nothing changes, and **13,653 orders** (**~3,413/week, ~488/night**) once all users pay ₹25.
+- **Operational takeaway:** At **488 orders/night**, keeping 4 stores per city leaves Gurugram (`21/night`) and Hyderabad (`22/night`) far below the **37.1 break-even line**, while **2 hub stores per city** lifts all 4 cities safely above break-even (Bengaluru `85`, Mumbai `73`, Gurugram `43`, Hyderabad `43` orders/store-night).
 
 {df_to_md_table(bt.round(2))}
-{df_to_md_table(fc_c.head(8).round(1))}
+{df_to_md_table(fc_c.round(1))}
 ![4-Week Forecast](../outputs/charts/11_bonus2_forecast.png)
 
 ---
 
-## Bonus 3 — Ask the Data Chat
-Live inside Tab 7 of the [Streamlit Dashboard]({LIVE_DASHBOARD_URL}). Converts natural-language questions into read-only SQLite queries (city profit, stores, riders, late orders, refunds, weekly lift, promos, day-of-week demand, and cleanup counts).
+## Bonus 3 — "Ask the Data" Natural-Language SQL Chat
+To let anyone ask follow-up questions **without risking AI hallucinations or made-up numbers**, we built a deterministic natural-language-to-SQL engine (`src/ask_data.py`). Every question follows a 4-step pipeline:
+1. **Detect intent & city** (keywords + city aliases like `Bangalore` → `Bengaluru`).
+2. **Select a parameterized read-only SQLite query** (never lets user text mutate the DB).
+3. **Run directly on the cleaned 316,981-row SQLite database** (`outputs/zippto.db`).
+4. **Return the exact SQL, live table, and chart** (transparent and auditable).
+
+### Supported Question Categories (12 Intents)
+{df_to_md_table(b3_topics_df)}
+
+### Three Live Executed Examples
+{chr(10).join(b3_md_blocks)}
 """
     (REPORTS / "Zippto_Night_Owl_Report.md").write_text(md_text, encoding="utf-8")
 
@@ -504,6 +661,38 @@ Live inside Tab 7 of the [Streamlit Dashboard]({LIVE_DASHBOARD_URL}). Converts n
   .story p {{ margin: 0; font-size: 8.3pt; line-height: 1.48; color: #2D3138; }}
   .story-act {{ margin-top: 5px; padding-top: 5px; border-top: 1px solid #E5E1D8; font-size: 8.1pt; color: #1A1D21; }}
   .story-note {{ font-size: 8pt; line-height: 1.44; color: #2D3138; background: #FFFFFF; border-left: 2.5px solid #D6D1C6; padding: 3px 8px; margin: 4px 0 6px 0; page-break-after: avoid; }}
+  tr.row-hi td {{ background: #F0FDF4; font-weight: 700; color: #067647; }}
+  tr.row-fb td {{ background: #EFF6FF; font-weight: 600; color: #1D4ED8; }}
+  .cfo-page {{ font-size: 7.8pt; line-height: 1.28; page-break-inside: avoid; }}
+  .cfo-top {{ border-top: 3.5px solid #1A1D21; border-bottom: 1px solid #D6D1C6; padding: 6px 0 5px 0; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: flex-end; }}
+  .cfo-top h2 {{ border: none; margin: 0 0 2px 0; padding: 0; font-size: 14pt; line-height: 1.12; }}
+  .cfo-stamp {{ border: 1.8px solid #0F5132; color: #0F5132; font-weight: 700; font-size: 7.5pt; padding: 4px 10px; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; background: #F0FDF4; }}
+  .cfo-kpis {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 6px; }}
+  .cfo-kpi {{ background: #FAF8F4; border: 1px solid #E5E1D8; border-top: 2px solid #D6D1C6; padding: 4px 5px; text-align: center; }}
+  .cfo-kpi .v {{ font-family: Georgia, serif; font-size: 10.4pt; font-weight: 700; color: #1A1D21; }}
+  .cfo-kpi .v.r {{ color: #B42318; }} .cfo-kpi .v.g {{ color: #067647; }} .cfo-kpi .v.b {{ color: #1D4ED8; }}
+  .cfo-kpi .l {{ font-size: 5.9pt; color: #667085; text-transform: uppercase; font-weight: 600; margin-top: 1px; }}
+  .cfo-lead {{ background: #FAF8F4; border: 1px solid #E5E1D8; border-left: 4px solid #0F5132; padding: 5px 9px; margin-bottom: 6px; font-size: 7.6pt; }}
+  .cfo-lead ol {{ margin: 2px 0 0 15px; padding: 0; }} .cfo-lead li {{ margin-bottom: 1.2px; }}
+  .cfo-cols3 {{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 6px; }}
+  .cfo-card {{ border: 1px solid #E5E1D8; background: #FFFFFF; padding: 5px 7px; }}
+  .cfo-card .ck {{ font-size: 6pt; text-transform: uppercase; letter-spacing: 0.06em; color: #667085; font-weight: 700; margin-bottom: 1.5px; }}
+  .cfo-card h4 {{ font-family: Georgia, serif; font-size: 8pt; color: #1A1D21; margin: 0 0 2px 0; }}
+  .cfo-card p {{ margin: 0; font-size: 7pt; line-height: 1.32; }}
+  .cfo-mid {{ display: grid; grid-template-columns: 1.05fr 1fr; gap: 8px; margin-bottom: 6px; align-items: start; }}
+  .cfo-mid img {{ width: 100%; border: 1px solid #E5E1D8; display: block; }}
+  .cfo-mid table td:nth-child(4), .cfo-mid table td:nth-child(5) {{ white-space: nowrap; }}
+  .cfo-page table {{ font-size: 6.85pt; margin: 3px 0; }}
+  .cfo-page th {{ padding: 2.8px 4px; }}
+  .cfo-page td {{ padding: 2.3px 4px; }}
+  .cfo-page h3 {{ font-size: 8.8pt; margin: 5.5px 0 2.5px 0; border-bottom: 1px solid #D6D1C6; padding-bottom: 1.5px; }}
+  .cfo-risk {{ border: 1px solid #E5E1D8; border-top: 2.5px solid #B54708; padding: 4.5px 6px; font-size: 6.85pt; background: #FFFCF5; }}
+  .cfo-risk b {{ color: #B54708; display: block; margin-bottom: 1.5px; font-size: 7pt; }}
+  .b3-box {{ border: 1px solid #E5E1D8; background: #FFFFFF; padding: 4.5px 7px; margin: 4.5px 0; page-break-inside: avoid; }}
+  .b3-q {{ font-family: Georgia, serif; font-size: 8.2pt; font-weight: 700; color: #1A1D21; margin-bottom: 1.5px; }}
+  .b3-box pre {{ font-size: 5.4pt; padding: 3px 5px; line-height: 1.25; }}
+  .b3-box table {{ font-size: 6.4pt; margin: 2px 0 0 0; }}
+  .b3-box th, .b3-box td {{ padding: 1.6px 4px; }}
   .four-strip {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 8px 0 12px 0; page-break-inside: avoid; }}
   .fs-card {{ background: #FAF8F4; border: 1px solid #E5E1D8; border-top: 2.5px solid #1A1D21; padding: 7px 9px; }}
   .fs-card .fv {{ font-family: Georgia, serif; font-size: 13pt; font-weight: 700; color: #1A1D21; }}
@@ -566,6 +755,8 @@ Live inside Tab 7 of the [Streamlit Dashboard]({LIVE_DASHBOARD_URL}). Converts n
     <div class="fs-card"><div class="fv w">4.62%</div><div class="fl">Night Orders Refunded</div><div class="fd">1.5× higher than day (2.99%) — even when delivered on time.</div></div>
   </div>
   {note_html('<b>Who is right — CFO or Growth?</b> Both are partly right. <span class="pos">Growth is right</span> that customers build a night habit (<span class="key">83.3% repeat rate</span> even paying ₹25). <span class="neg">The CFO is right</span> that free delivery and low-volume stores in Gurugram and Hyderabad are losing cash. Keeping Tier-1 open at ₹25 fixes both.')}
+
+  {note_html('<b>About this dataset:</b> <b>16 weeks</b> (3 Aug – 22 Nov 2026) · <b>4 cities</b> (Bengaluru, Mumbai, Gurugram, Hyderabad) · <b>28 dark stores</b> (16 open at night) · <b>240 riders</b> · <b>42,000 customers</b>. Weeks 1–8 had day orders only (6 AM–midnight). On <b>28 Sep 2026 (Week 9)</b>, midnight–4 AM opened and customers were split randomly: <span class="key">21,098 got ₹0 night delivery</span> and <span class="key">20,902 paid ₹25</span>.')}
 
   <h2>M1. Data Cleanup</h2>
   {story_html(
@@ -675,38 +866,120 @@ Live inside Tab 7 of the [Streamlit Dashboard]({LIVE_DASHBOARD_URL}). Converts n
   {emb("08_experiment_outcomes_forest.png", "Figure 9: Overall results per customer and pooled lift by city.")}
 
   <div class="pb"></div>
-  <h2>M6. CFO Memo (Embedded Summary)</h2>
-  {story_html(
-      "Decision for the CFO",
-      "Fix and focus: stop free delivery, keep Tier-1 open, test 2 hubs in Tier-2.",
-      '1. <span class="pos">Stop free night delivery now</span> (₹25 fee saves <span class="pos">₹3.94L</span> / 8 wks). '
-      '2. <span class="pos">Keep Bengaluru (+₹72.6k) and Mumbai (−₹9.1k) open</span> at ₹25. '
-      '3. <span class="warn">Test cutting Gurugram &amp; Hyderabad 4 → 2 stores</span> (pilot Hyderabad first; pause both for '
-      '<span class="pos">+₹63.5k</span> if fewer than <span class="pos">86.1%</span> of orders stay; overall break-even is 75.5%). '
-      '4. <span class="warn">Fix night packing quality</span> to drop refunds from <span class="neg">4.62%</span> toward <span class="pos">2.99%</span>.',
-  )}
-  <p style="font-size:7.8pt; color:#667085;"><i>Standalone 1-page printable copy: <code>reports/CFO_Memo.pdf</code>. Risks: churn below 86.1% on hub cuts (pilot HYD first), long-term habit past 8 weeks (keep Tier-1 open &amp; monitor 90–180 days), and untested fees above ₹25 (test ₹30 in 2 BLR stores first).</i></p>
+  <div class="cfo-page">
+    <div class="cfo-top">
+      <div>
+        <div class="mk" style="margin-bottom:2px;">M6 &nbsp;·&nbsp; One-Page CFO Decision Memo</div>
+        <h2>Should we keep midnight delivery and free night delivery?</h2>
+        <div style="font-size:7pt; color:#667085;"><b>To:</b> CFO &nbsp;|&nbsp; <b>From:</b> Data Analytics &nbsp;|&nbsp; <b>Date:</b> 22 Dec 2026 &nbsp;|&nbsp; <b>Period:</b> 28 Sep–22 Nov 2026 (29,343 night orders, 42,000 users)</div>
+      </div>
+      <div class="cfo-stamp">Fix &amp; Focus</div>
+    </div>
 
+    <div class="cfo-kpis">
+      <div class="cfo-kpi"><div class="v r">−₹21.52</div><div class="l">Loss / Night Order (Day +₹97)</div></div>
+      <div class="cfo-kpi"><div class="v r">−₹6.32L</div><div class="l">8-Wk Night Loss</div></div>
+      <div class="cfo-kpi"><div class="v r">−0.03%</div><div class="l">Extra Orders in Week 16</div></div>
+      <div class="cfo-kpi"><div class="v b">83.3%</div><div class="l">Repeat Rate Paying ₹25</div></div>
+      <div class="cfo-kpi"><div class="v g">+₹63.5k</div><div class="l">Floor Profit / 8 Wks*</div></div>
+    </div>
+
+    <div class="cfo-lead">
+      <b style="font-family:Georgia,serif; font-size:8.9pt; color:#1A1D21; display:block; margin-bottom:2px;">Recommended Plan: Fix the fee and store count — do not shut everything down.</b>
+      <ol>
+        <li><span class="pos">Stop free night delivery now</span> and bring back the <span class="key">₹25 fee</span> for everyone (saves <span class="pos">₹3.94 lakh</span> every 8 weeks).</li>
+        <li><span class="pos">Keep Bengaluru and Mumbai open</span> (4 night stores each) at ₹25 — Bengaluru makes <span class="pos">+₹72.6k</span> and Mumbai is almost break-even (<span class="warn">−₹9.1k</span>).</li>
+        <li><span class="warn">Test cutting Gurugram and Hyderabad from 4 stores to 2.</span> Pilot Hyderabad first; pause both cities if orders kept drop below <span class="pos">86.1%</span> (overall break-even: 75.5%).</li>
+        <li><span class="warn">Check night packing quality</span> to lower refunds from <span class="neg">4.62%</span> toward the day rate of <span class="pos">2.99%</span>.</li>
+      </ol>
+    </div>
+
+    <h3>Three Pieces of Evidence</h3>
+    <div class="cfo-cols3">
+      <div class="cfo-card">
+        <div class="ck">1 · Profit &amp; Costs</div>
+        <h4>Tier-1 works at ₹25. Tier-2 loses money.</h4>
+        <p>Keeping 16 stores open at night costs <span class="key">₹20.6 lakh</span> in 8 weeks (₹2,300/store-night). With ₹25 back, a store needs <span class="key">37.1 orders/night</span> to break even (vs <span class="neg">61.7</span> at ₹0). Bengaluru gets <span class="pos">42.4/night (+₹72.6k)</span> and Mumbai <span class="warn">36.5/night (−₹9.1k)</span>. Gurugram (<span class="neg">21.4/night, −₹222.5k</span>) and Hyderabad (<span class="neg">21.6/night, −₹209.3k</span>) drive all remaining losses.</p>
+      </div>
+      <div class="cfo-card">
+        <div class="ck">2 · Free Delivery Test</div>
+        <h4>Extra orders wore off by Week 16.</h4>
+        <p>Both groups started equal (50.2% vs 49.8% split; all |SMD| &lt; 0.03). The 8-week average showed <span class="key">+14.85%</span> more night orders, but week by week it fell from <span class="key">+36.6%</span> (Week 9) to <span class="neg">−0.03%</span> (Week 16). It did <span class="neg">not</span> bring in more new night buyers overall (21.5% vs 21.2%). Overall profit fell <span class="neg">₹14.16 per customer</span>.</p>
+      </div>
+      <div class="cfo-card">
+        <div class="ck">3 · Habit &amp; Refunds</div>
+        <h4>No day lift, and too many night refunds.</h4>
+        <p>Customers paying ₹25 still reorder <span class="key">83.3%</span> of the time, so free delivery is not needed for repeat orders. Night users did <span class="warn">not</span> clearly order more during the day (<span class="warn">+0.033 orders</span> in 8 weeks, p = 0.275). Night orders are refunded <span class="neg">1.5× more</span> even when on time (4.68% vs 4.40% late) — a packing issue, not slow riders.</p>
+      </div>
+    </div>
+
+    <div class="cfo-mid">
+      <div>
+        <h3 style="margin-top:0;">8-Week &amp; Yearly Options (At ₹25 Fee)</h3>
+        {df_to_cfo_html(cfo_sc_df)}
+        <p style="font-size:6.3pt; color:#667085; margin:3px 0 0 0;">Uses steady ₹25-fee control orders (49.8% of users) so Week 9–10 excitement is removed. Standard <code>cost_sheet.json</code> formula; also deducting refunds shifts night margin by −₹2.84/order (same decision).</p>
+      </div>
+      <div>
+        <h3 style="margin-top:0;">Free Delivery Extra Orders by Week</h3>
+        <img src="{img_data_uri('07_experiment_novelty_decay.png')}" alt="Weekly free delivery lift">
+      </div>
+    </div>
+
+    <h3>Key Risks &amp; Guardrails</h3>
+    <div class="cfo-cols3">
+      <div class="cfo-risk"><b>1. Losing customers if stores close</b>Cutting GUR/HYD 4→2 beats pausing both cities (+₹63.5k) only if <span class="pos">86.1%+</span> of orders stay. Pilot Hyderabad 4 weeks first; keep on-time delivery above 78%.</div>
+      <div class="cfo-risk"><b>2. Long-term habit (past 8 weeks)</b>8 weeks cannot prove whether night orders build loyalty next year. Keep Bengaluru &amp; Mumbai open and watch 90–180 day repeat orders before larger cuts.</div>
+      <div class="cfo-risk"><b>3. Price changes &amp; refund leaks</b>Only ₹0 and ₹25 were tested. Do not raise fees to ₹30–35 everywhere without a small city test first. Audit night store packing to cut ₹3.79L in refunds.</div>
+    </div>
+
+    <h3>90-Day Rollout Plan</h3>
+    <table>
+      <thead><tr><th style="width:14%">When</th><th style="width:46%">What to Do</th><th style="width:20%">Team</th><th style="width:20%">Target</th></tr></thead>
+      <tbody>
+        <tr><td><b>Days 1–30</b></td><td>Bring back the ₹25 night fee for all users; start night packing checks; prepare Hyderabad 2-hub pilot.</td><td>Growth, Ops, Finance</td><td>₹25 fee live; refunds &lt;3.8%</td></tr>
+        <tr><td><b>Days 31–60</b></td><td>Run Hyderabad 4→2 pilot; track orders kept &amp; delivery speed; test ₹30 fee in 2 Bengaluru stores.</td><td>City Ops, Pricing</td><td>86.1%+ kept; on-time &ge;78%</td></tr>
+        <tr><td><b>Days 61–90</b></td><td>Cut Gurugram 4→2 if Hyderabad passes (else pause both); review Mumbai 4→3 &amp; NIGHT15 coupon.</td><td>CFO, VP Ops</td><td>Profit &ge; +₹63.5k/8w (up to +₹146.9k)</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:6.3pt; color:#667085; margin:4px 0 0 0; border-top:1px solid #D6D1C6; padding-top:3px;">*Floor = Pause GUR/HYD (BLR+MUM 8 stores @ ₹25). Upside = +₹146.9k/8 wks (+₹9.6L/yr) if 2-hub stores keep 100% of orders. 316,981 clean delivered orders; 12/12 SQL checks passed.</p>
+  </div>
+
+  <div class="pb"></div>
   <h2>M7. AI Judgment — Specific &amp; Honest</h2>
   {story_html(
       "How AI was used — and where it was wrong",
       "AI sped up the build, and checking caught 7 real errors during analysis.",
-      'AI helped write cleaning scripts, SQL, statistical checks, charts, the Streamlit app, and PDF layouts quickly. '
-      'Every number was verified independently by <span class="key">matching SQL against Python</span>, inspecting raw edge rows, '
-      '<span class="key">comparing against a second AI run</span>, and visually checking every rendered PDF page.',
+      'AI helped build the cleaning scripts, SQL queries, statistical checks, charts, dashboard, and PDF layout. '
+      'Every number was verified independently by <span class="key">matching SQL against Python</span>, recounting directly from raw <code>orders.csv</code>, '
+      '<span class="key">comparing against a second AI run</span>, and inspecting every rendered PDF page and PNG chart.',
       cls="note",
   )}
+  <h3>1. Where AI Helped &amp; How Every Number Was Verified</h3>
+  <table>
+    <thead><tr><th style="width:26%">Area</th><th>Where AI Accelerated Work</th><th>Independent Verification Run</th></tr></thead>
+    <tbody>
+      <tr><td><b>Cleaning &amp; SQL</b></td><td>Generated normalization logic, materialized SQLite tables, and 12 SQL queries.</td><td>12/12 SQL-vs-Python assertions + full recount from raw <code>orders.csv</code> (0 errors).</td></tr>
+      <tr><td><b>Data Invariants</b></td><td>Wrote automated profiling scripts for timestamps, duplicates, and refunds.</td><td>Confirmed <code>legacy_pos</code> = ISO-<code>Z</code> (0 mismatch), 3,702 dupes all mult=2, refunds always +21,600 s.</td></tr>
+      <tr><td><b>Stats &amp; Forecast</b></td><td>Built 2,000-draw bootstrap CIs, CUPED, clustered regression, and 4 forecast models.</td><td>Checked SRM, |SMD|&lt;0.03, spillover (r=+0.004), and 14-day holdout backtest (MAPE 3.10%).</td></tr>
+      <tr><td><b>UI &amp; PDFs</b></td><td>Scaffolded 7-tab Streamlit app, Ask the Data SQL chat, 11 charts, and PDF report.</td><td>Streamlit <code>AppTest</code> (0 exceptions), 13/13 SQL chat queries live, visual page-by-page PDF review.</td></tr>
+    </tbody>
+  </table>
+  <h3>2. Seven Specific Errors Caught (AI, Cross-AI &amp; First Passes)</h3>
   {df_to_html_table(ai_table, max_col_width="230px")}
-  <p style="font-size:8pt; color:#2D3138; background:#FAF8F4; border:1px solid #E5E1D8; padding:6px 9px;">
-    <b>What needed human judgment:</b> Deciding to report the literal <code>cost_sheet.json</code> margin (<span class="key">−₹21.52</span>) while showing ex-refund (<span class="warn">−₹24.36</span>) as a sensitivity — and choosing a practical <b>Fix &amp; Focus</b> plan instead of a simple yes/no shut-down call.
+  <p style="font-size:7.9pt; color:#2D3138; background:#FAF8F4; border:1px solid #E5E1D8; border-left:3.5px solid #0F5132; padding:6px 9px;">
+    <b>3. What needed human judgment:</b> (a) Reporting literal <code>cost_sheet.json</code> margin (<span class="key">−₹21.52</span>) while labeling ex-refund (<span class="warn">−₹24.36</span>) as a sensitivity instead of mixing them silently. (b) Framing the recommendation as <b>Fix &amp; Focus</b> instead of binary shut-down vs keep. (c) Fixing misleading UI presentation (green <code>↑</code> arrows on refund labels, Day+Night mixed totals without context). (d) Calling out what 8 weeks cannot prove (loyalty past one quarter and price elasticity above ₹25).
   </p>
 
+  <div class="pb"></div>
   <h2>Bonus 1 — Do Night Users Order More During the Day?</h2>
   {story_html(
       "Day-order check",
       "No clear proof that night delivery grows daytime orders.",
-      'Across 5 tests, day orders moved by basically <span class="warn">zero</span> '
-      '(cleanest A/B test: <span class="warn">+0.033 orders</span> in 8 weeks, range −0.026 to +0.091). '
+      'Growth hoped midnight delivery would build a habit that also grows <span class="key">daytime orders</span>. '
+      'A simple comparison can fool you if busy shoppers just order at both times. So we ran <span class="key">6 tests</span> — '
+      'from simple comparisons to before-vs-after and the random A/B test. Every test sits right near <span class="warn">zero</span> '
+      '(the cleanest A/B test shows <span class="warn">+0.033 day orders</span> in 8 weeks, 95% range −0.026 to +0.091; '
+      'even after CUPED cuts noise by <span class="key">40.1%</span>, p = 0.112).',
       'Do <span class="neg">not</span> count on daytime growth to pay for night losses.',
       cls="note",
   )}
@@ -716,18 +989,38 @@ Live inside Tab 7 of the [Streamlit Dashboard]({LIVE_DASHBOARD_URL}). Converts n
 
   <h2>Bonus 2 — Next 4 Weeks of Night Orders (23 Nov – 20 Dec 2026)</h2>
   {story_html(
-      "Staffing forecast",
-      "Plan for about 488 night orders per day once the ₹25 fee is back.",
-      'Our best forecast model (<span class="key">Holt-Winters</span>) had only <span class="pos">3.10% error</span> on a 2-week test. '
-      'Expect <span class="key">14,157 orders</span> in 4 weeks if unchanged, or <span class="pos">13,653 orders (~3,413/week)</span> with everyone paying ₹25.',
+      "Staffing & store forecast",
+      "Plan for about 488 night orders per day (~3,413/week) once the ₹25 fee is back.",
+      'Once the launch spike in Weeks 9–10 settled down, night orders stayed remarkably steady across all 7 days of the week. '
+      'We held back the <span class="key">last 2 weeks (Weeks 15–16)</span> as a test and compared 4 forecasting models. '
+      '<span class="pos">Holt-Winters won with only 3.10% error</span> (20.25 orders/day RMSE). '
+      'We show two paths: <span class="key">14,157 orders</span> over 4 weeks if nothing changes, and '
+      '<span class="pos">13,653 orders (~488/night)</span> once everyone pays ₹25.',
+      'Use <span class="pos">488 orders/night</span> for staffing. At that level, 4 stores/city keeps Tier-2 far below break-even (21–22/night), while <span class="pos">2 hub stores/city</span> lifts all 4 cities above 37.1/night.',
   )}
   {df_to_html_table(bt.round(2))}
-  {df_to_html_table(fc_c.head(8).round(1))}
-  {note_html('<b>What Figure 11 shows:</b> On the left, the green dashed line (<span class="pos">~488 orders/night</span>) is the steady demand to plan staffing for once everyone pays ₹25. On the right, moving from 4 stores to 2 puts <span class="pos">all 4 cities comfortably above the 37.1 break-even line</span>.')}
+  {note_html('<b>Full 4-week city forecast (Weeks 17–20):</b> Shows both unchanged volume and steady ₹25-fee volume — compare the last two columns (4 stores vs 2 hub stores) against the <span class="pos">37.1 orders/night</span> break-even line.')}
+  {df_to_html_table(fc_c.round(1))}
+  {note_html('<b>Figure 11:</b> On the left, the green dashed line (<span class="pos">~488 orders/night</span>) is steady demand to plan staffing for once everyone pays ₹25. On the right, moving from 4 stores to 2 puts <span class="pos">all 4 cities comfortably above the 37.1 break-even line</span>.')}
   {emb("11_bonus2_forecast.png", "Figure 11: Actual daily night orders and next 4-week forecast.")}
 
-  <h2>Bonus 3 — Ask the Data Chat</h2>
-  <p style="font-size:8.2pt;">Tab 7 of the <a href="{LIVE_DASHBOARD_URL}" style="color:#0F5132; font-weight:700;">Streamlit Dashboard</a> turns natural-language questions (cities, stores, riders, late orders, refunds, weekly lift, promos, weekday demand, and cleanup counts) into verified read-only SQLite queries.</p>
+  <div class="pb"></div>
+  <h2>Bonus 3 — &ldquo;Ask the Data&rdquo; Natural-Language SQL Chat</h2>
+  {story_html(
+      "Zero-hallucination SQL assistant",
+      "Turns plain questions into real, read-only SQLite queries — with visible SQL and live results.",
+      'Instead of letting an LLM guess numbers from memory, <code>src/ask_data.py</code> follows a strict 4-step pipeline: '
+      '<span class="key">1. Detect intent &amp; city</span> (handling aliases like Bangalore → Bengaluru) → '
+      '<span class="key">2. Pick a safe read-only SQL query</span> → '
+      '<span class="key">3. Execute directly on the cleaned 316,981-row SQLite DB</span> → '
+      '<span class="pos">4. Return the exact SQL, result table, and chart</span>. '
+      'All <span class="pos">12 question categories</span> below are supported and verified.',
+      cls="note",
+  )}
+  <h3>Supported Question Categories (12 Intents)</h3>
+  {df_to_html_table(b3_topics_df, max_col_width="250px")}
+  <h3>Three Live Executed Examples (Run Directly Against <code>outputs/zippto.db</code>)</h3>
+  {''.join(b3_html_blocks)}
 </body></html>"""
     hp = REPORTS / "Zippto_Night_Owl_Report.html"
     hp.write_text(html_doc, encoding="utf-8")
