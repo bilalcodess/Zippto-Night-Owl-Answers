@@ -281,23 +281,24 @@ with st.sidebar:
     st.caption("Midnight–4 AM Delivery · 28 Sep to 22 Nov 2026")
     st.divider()
 
-    scope = st.radio("Period", ["Since Launch (Weeks 9–16)", "All 16 Weeks (Weeks 1–16)"], index=0)
+    scope = st.radio("Period", ["Since Launch (Weeks 9–16)", "All 16 Weeks (Weeks 1–16)"], index=0, key="sb_scope")
     min_w = 9 if scope.startswith("Since") else 1
-    week_range = st.slider("Week Range", min_value=min_w, max_value=16, value=(min_w, 16))
+    week_range = st.slider("Week Range", min_value=min_w, max_value=16, value=(min_w, 16), key="sb_week_range")
 
     cities_all = ["Bengaluru", "Mumbai", "Gurugram", "Hyderabad"]
-    sel_cities = st.multiselect("City", cities_all, default=cities_all)
+    sel_cities = st.multiselect("City", cities_all, default=cities_all, key="sb_cities")
 
     hb_all = ["00-03 Night", "06-11 Morning", "12-16 Afternoon", "17-21 Evening", "22-23 Late Eve"]
-    sel_hbs = st.multiselect("Time of Day", hb_all, default=hb_all)
+    sel_hbs = st.multiselect("Time of Day", hb_all, default=hb_all, key="sb_hbs")
 
     exp_all = ["free_delivery", "control"]
-    sel_exp = st.multiselect("Delivery Fee Group", exp_all, default=exp_all, help="free_delivery = ₹0 night fee · control = ₹25 night fee")
+    sel_exp = st.multiselect("Delivery Fee Group", exp_all, default=exp_all, key="sb_exp", help="free_delivery = ₹0 night fee · control = ₹25 night fee")
 
     margin_mode = st.selectbox(
         "Profit Formula",
         ["cost_sheet.json (Standard)", "Also deduct refunds"],
         index=0,
+        key="sb_margin_mode",
         help="Standard follows cost_sheet.json verbatim: 22% of (GMV − discount) + fee. The second option also removes refunded GMV from the 22% margin.",
     )
     st.divider()
@@ -409,7 +410,7 @@ with tabs[0]:
             barmode="stack",
         )
         style_plotly(fig_wk, 340).update_layout(legend_title_text="", legend=dict(orientation="h", y=1.08))
-        st.plotly_chart(fig_wk, use_container_width=True)
+        st.plotly_chart(fig_wk, use_container_width=True, key="t1_chart_wk")
 
     with c2:
         hb_order = ["00-03 Night", "06-11 Morning", "12-16 Afternoon", "17-21 Evening", "22-23 Late Eve"]
@@ -422,10 +423,10 @@ with tabs[0]:
             title="Profit per Order (₹) — City × Time of Day",
         )
         style_plotly(fig_hm, 340).update_layout(coloraxis_colorbar_title="₹", xaxis_title="", yaxis_title="")
-        st.plotly_chart(fig_hm, use_container_width=True)
+        st.plotly_chart(fig_hm, use_container_width=True, key="t1_chart_hm")
 
     st.markdown("#### Drill Down Into the Numbers")
-    drill_level = st.radio("Group by:", ["City", "Store", "Hour (IST)", "City → Store → Day/Night"], horizontal=True)
+    drill_level = st.radio("Group by:", ["City", "Store", "Hour (IST)", "City → Store → Day/Night"], horizontal=True, key="t1_drill_level")
     gcols = {
         "City": ["city"],
         "Store": ["city", "store_id", "night_enabled"],
@@ -457,7 +458,7 @@ with tabs[0]:
             "store_cost_ord": "₹{:.2f}", "profit_per_order": "₹{:+.2f}",
             "total_profit": "₹{:+,.0f}", "on_time_pct": "{:.2f}%", "refund_gmv_pct": "{:.2f}%",
         }),
-        use_container_width=True, hide_index=True,
+        use_container_width=True, hide_index=True, key="t1_df_drill",
     )
 
 # -----------------------------------------------------------------------------
@@ -482,7 +483,7 @@ with tabs[1]:
 
     c1, c2 = st.columns([1.2, 1])
     with c1:
-        wf_dp = st.radio("See profit breakdown for:", ["Night Orders", "Day Orders", "All Filtered Orders"], horizontal=True)
+        wf_dp = st.radio("See profit breakdown for:", ["Night Orders", "Day Orders", "All Filtered Orders"], horizontal=True, key="t2_wf_dp")
         wdf = f[f["is_night"] == 1] if wf_dp.startswith("Night") else (f[f["is_night"] == 0] if wf_dp.startswith("Day") else f)
         if wdf.empty:
             st.info("No orders in this slice with current filters.")
@@ -518,7 +519,7 @@ with tabs[1]:
                 )
             )
             style_plotly(fig_wf, 390).update_layout(title=f"Money Earned & Spent per Order — {wf_dp} (n={len(wdf):,})", yaxis_title="₹ per order")
-            st.plotly_chart(fig_wf, use_container_width=True)
+            st.plotly_chart(fig_wf, use_container_width=True, key="t2_chart_wf")
 
     with c2:
         st_night = deliv_all[(deliv_all["since_launch"] == 1) & (deliv_all["is_night"] == 1) & (deliv_all["city"].isin(sel_cities))]
@@ -537,15 +538,15 @@ with tabs[1]:
         fig_sc.add_vline(x=37.1, line_dash="dash", line_color=GREEN, annotation_text="Break-even @ ₹25 (37.1)", annotation_position="top right")
         fig_sc.add_vline(x=61.7, line_dash="dot", line_color=RED, annotation_text="Break-even @ ₹0 (61.7)", annotation_position="bottom right")
         style_plotly(fig_sc, 390).update_layout(legend_title_text="")
-        st.plotly_chart(fig_sc, use_container_width=True)
+        st.plotly_chart(fig_sc, use_container_width=True, key="t2_chart_sc")
 
     st.markdown("#### Try Your Own Plan (8-Week Simulator)")
     st.caption("Uses the steady ₹25-fee order rate from the control group, so Week 9–10 free-delivery excitement is already removed.")
     sc1, sc2, sc3, sc4 = st.columns(4)
-    sim_fee = sc1.slider("Night delivery fee (₹)", 0, 40, 25, 5)
-    sim_t2_stores = sc2.slider("Night stores in GUR & HYD (each)", 0, 4, 2, 1)
-    sim_t2_ret = sc3.slider("Orders kept in GUR & HYD (%)", 40, 100, 85, 5) if sim_t2_stores in (1, 2, 3) else (100 if sim_t2_stores == 4 else 0)
-    sim_mum_stores = sc4.slider("Night stores in Mumbai", 1, 4, 4, 1)
+    sim_fee = sc1.slider("Night delivery fee (₹)", 0, 40, 25, 5, key="t2_sim_fee")
+    sim_t2_stores = sc2.slider("Night stores in GUR & HYD (each)", 0, 4, 2, 1, key="t2_sim_t2_stores")
+    sim_t2_ret = sc3.slider("Orders kept in GUR & HYD (%)", 40, 100, 85, 5, key="t2_sim_t2_ret") if sim_t2_stores in (1, 2, 3) else (100 if sim_t2_stores == 4 else 0)
+    sim_mum_stores = sc4.slider("Night stores in Mumbai", 1, 4, 4, 1, key="t2_sim_mum_stores")
 
     ss_map = data["ue_city_ss"].set_index("city").to_dict("index")
     tot_ord, tot_store, tot_cm_bs = 0.0, 0.0, 0.0
@@ -574,14 +575,14 @@ with tabs[1]:
     m2.metric("Yearly Run Rate", f"₹{tot_pnl * (365/56):+,.0f}")
     m3.metric("Open Night Stores", f"{4 + sim_mum_stores + 2*sim_t2_stores} of 16")
     m4.metric("Orders/Night to Break Even", f"{NIGHT_STORE_COST / (ss_map['Bengaluru']['cm_before_store_at_25'] + (sim_fee - 25.0)):.1f}")
-    st.dataframe(pd.DataFrame(sim_rows).style.format({"Fixed Store Cost": "₹{:,.0f}", "8-Wk Profit": "₹{:+,.0f}", "Profit / Order": "₹{:+.2f}"}), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(sim_rows).style.format({"Fixed Store Cost": "₹{:,.0f}", "8-Wk Profit": "₹{:+,.0f}", "Profit / Order": "₹{:+.2f}"}), use_container_width=True, hide_index=True, key="t2_df_sim")
 
     with st.expander("See night promo code impact (NIGHT15) & refund quality note"):
         st.markdown(
             "Night orders get refunded **4.62% of the time** (vs **2.99%** in the day) — even when delivered on time (**4.68%** on-time vs **4.40%** late). "
             "That means the issue is **packing or wrong items at night**, not slow riders."
         )
-        st.dataframe(data["ue_promo"][["promo_code", "experiment_group", "orders", "aov", "discount_per_order", "delivery_fee_per_order", "cm_before_store_per_order", "refund_gmv_pct"]].round(2), use_container_width=True, hide_index=True)
+        st.dataframe(data["ue_promo"][["promo_code", "experiment_group", "orders", "aov", "discount_per_order", "delivery_fee_per_order", "cm_before_store_per_order", "refund_gmv_pct"]].round(2), use_container_width=True, hide_index=True, key="t2_df_promo")
 
 # -----------------------------------------------------------------------------
 # TAB 3: FREE DELIVERY TEST (M4)
@@ -616,14 +617,14 @@ with tabs[2]:
         fig_nov.add_hline(y=0, line_color=INK)
         fig_nov.add_hline(y=14.85, line_dash="dash", line_color=AMBER, annotation_text="8-week average (+14.85%)")
         style_plotly(fig_nov, 360).update_layout(title="Extra Night Orders From Free Delivery, Week by Week", xaxis_title="Week", yaxis_title="Lift vs ₹25 control (%)")
-        st.plotly_chart(fig_nov, use_container_width=True)
+        st.plotly_chart(fig_nov, use_container_width=True, key="t3_chart_nov")
 
     with n2:
         fig_nb = go.Figure()
         fig_nb.add_trace(go.Bar(x=wk_df["week_num"], y=wk_df["treat_new_buyers"], name="Free delivery (₹0)", marker_color=RED))
         fig_nb.add_trace(go.Bar(x=wk_df["week_num"], y=wk_df["control_new_buyers"], name="Normal fee (₹25)", marker_color=BLUE))
         style_plotly(fig_nb, 360).update_layout(barmode="group", title="First-Time Night Buyers Each Week", xaxis_title="Week", yaxis_title="New night buyers", legend=dict(orientation="h", y=1.08))
-        st.plotly_chart(fig_nb, use_container_width=True)
+        st.plotly_chart(fig_nb, use_container_width=True, key="t3_chart_nb")
 
     novj = data["exp_nov_json"]
     e1, e2, e3, e4 = st.columns(4)
@@ -635,23 +636,23 @@ with tabs[2]:
     st.markdown("#### Results by City (All 8 Weeks Combined)")
     hte_disp = data["exp_hte"][["city", "treat_orders_per_user", "control_orders_per_user", "lift_pct", "p_value", "treat_conv_pct", "control_conv_pct", "treat_cm_per_user", "control_cm_per_user"]].copy()
     hte_disp.columns = ["City", "Free Orders/User", "₹25 Orders/User", "8-Wk Lift %", "p-value", "Free Buyer %", "₹25 Buyer %", "Free Profit/User", "₹25 Profit/User"]
-    st.dataframe(hte_disp.style.format({"Free Orders/User": "{:.4f}", "₹25 Orders/User": "{:.4f}", "8-Wk Lift %": "{:+.1f}%", "p-value": "{:.4f}", "Free Buyer %": "{:.1f}%", "₹25 Buyer %": "{:.1f}%", "Free Profit/User": "₹{:+.2f}", "₹25 Profit/User": "₹{:+.2f}"}), use_container_width=True, hide_index=True)
+    st.dataframe(hte_disp.style.format({"Free Orders/User": "{:.4f}", "₹25 Orders/User": "{:.4f}", "8-Wk Lift %": "{:+.1f}%", "p-value": "{:.4f}", "Free Buyer %": "{:.1f}%", "₹25 Buyer %": "{:.1f}%", "Free Profit/User": "₹{:+.2f}", "₹25 Profit/User": "₹{:+.2f}"}), use_container_width=True, hide_index=True, key="t3_df_hte")
 
     with st.expander("Show detailed statistical proof (fairness check, confidence intervals, per-order table & CUPED)"):
         st.markdown("**1. Split fairness (SRM) & starting balance (all |SMD| < 0.03 — well balanced)**")
         b1, b2 = st.columns(2)
-        b1.dataframe(data["exp_srm"], use_container_width=True, hide_index=True)
-        b2.dataframe(data["exp_bal"].style.format({"treat_mean": "{:.3f}", "control_mean": "{:.3f}", "diff": "{:+.3f}", "smd": "{:+.4f}", "p_value": "{:.4f}"}), use_container_width=True, hide_index=True)
+        b1.dataframe(data["exp_srm"], use_container_width=True, hide_index=True, key="t3_df_srm")
+        b2.dataframe(data["exp_bal"].style.format({"treat_mean": "{:.3f}", "control_mean": "{:.3f}", "diff": "{:+.3f}", "smd": "{:+.4f}", "p_value": "{:.4f}"}), use_container_width=True, hide_index=True, key="t3_df_bal")
         st.markdown("**2. Per-user outcomes with Welch & 2,000-resample Bootstrap 95% confidence intervals**")
         st.dataframe(
             data["exp_itt"][["metric", "treat_mean", "control_mean", "abs_diff", "lift_pct", "ci_95_lo", "ci_95_hi", "boot_ci_95_lo", "boot_ci_95_hi", "p_welch"]].style.format({
                 "treat_mean": "{:.4f}", "control_mean": "{:.4f}", "abs_diff": "{:+.4f}", "lift_pct": "{:+.2f}%",
                 "ci_95_lo": "{:+.4f}", "ci_95_hi": "{:+.4f}", "boot_ci_95_lo": "{:+.4f}", "boot_ci_95_hi": "{:+.4f}", "p_welch": "{:.3e}",
             }),
-            use_container_width=True, hide_index=True,
+            use_container_width=True, hide_index=True, key="t3_df_itt",
         )
         st.markdown("**3. Per-order & repeat-buyer comparison**")
-        st.dataframe(data["exp_po"].round(4), use_container_width=True, hide_index=True)
+        st.dataframe(data["exp_po"].round(4), use_container_width=True, hide_index=True, key="t3_df_po")
         st.caption(
             f"Weekly decay slope (user-clustered regression): {novj['panel_decay_per_wk']:+.4f} orders/user/wk² (p={novj['panel_decay_p']:.2e}). "
             f"CUPED on day orders cuts variance by {novj['cuped_day_orders']['variance_reduction_pct']:.1f}% and still finds no day-order lift "
@@ -671,17 +672,18 @@ with tabs[3]:
         variant="note",
     )
     ans = data["answers"]
-    st.dataframe(ans[["q_num", "question", "answer", "notes"]], use_container_width=True, hide_index=True)
+    st.dataframe(ans[["q_num", "question", "answer", "notes"]], use_container_width=True, hide_index=True, key="t4_df_ans")
     with st.expander("Inspect or re-run the SQL query for any question"):
-        q_sel = st.selectbox("Select question:", [f"Q{r.q_num}: {r.question}" for r in ans.itertuples()])
-        row = ans.iloc[int(q_sel.split(":")[0][1:]) - 1]
+        q_sel = st.selectbox("Select question:", [f"Q{r.q_num}: {r.question}" for r in ans.itertuples()], key="t4_q_sel")
+        q_num_sel = int(q_sel.split(":")[0][1:])
+        row = ans.iloc[q_num_sel - 1]
         st.code(row["sql_query"], language="sql")
-        if st.button("Run this SQL query now"):
+        if st.button("Run this SQL query now", key="t4_btn_run_sql"):
             import sqlite3
             conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
             res = pd.read_sql_query(row["sql_query"], conn)
             conn.close()
-            st.dataframe(res, use_container_width=True, hide_index=True)
+            st.dataframe(res, use_container_width=True, hide_index=True, key=f"t4_df_sql_res_{q_num_sel}")
 
 # -----------------------------------------------------------------------------
 # TAB 5: DATA CLEANUP (M1)
@@ -701,12 +703,12 @@ with tabs[4]:
         variant="note",
     )
     st.markdown("#### Before vs After: What Goes Wrong Without Proper Cleaning")
-    st.dataframe(data["wrong_right"], use_container_width=True, hide_index=True)
+    st.dataframe(data["wrong_right"], use_container_width=True, hide_index=True, key="t5_df_wr")
     with st.expander("See full cleaning steps, duplicate types & all 13 city spellings"):
-        st.dataframe(data["dq_audit"], use_container_width=True, hide_index=True)
+        st.dataframe(data["dq_audit"], use_container_width=True, hide_index=True, key="t5_df_audit")
         d1, d2 = st.columns(2)
-        d1.dataframe(data["dq_dup"], use_container_width=True, hide_index=True)
-        d2.dataframe(data["dq_city"], use_container_width=True, hide_index=True)
+        d1.dataframe(data["dq_dup"], use_container_width=True, hide_index=True, key="t5_df_dup")
+        d2.dataframe(data["dq_city"], use_container_width=True, hide_index=True, key="t5_df_city")
 
 # -----------------------------------------------------------------------------
 # TAB 6: EXTRA STUDIES (BONUS 1 & 2)
@@ -732,9 +734,9 @@ with tabs[5]:
     ))
     fig_halo.add_vline(x=0, line_dash="dash", line_color=INK)
     style_plotly(fig_halo, 290).update_layout(title="Change in 8-Week Day Orders per Customer (Lines Cross Zero = No Proven Effect)", xaxis_title="Day orders per customer (95% range)", yaxis_title="")
-    st.plotly_chart(fig_halo, use_container_width=True)
+    st.plotly_chart(fig_halo, use_container_width=True, key="t6_chart_halo")
     with st.expander("See all 6 day-halo tests (incl. instrumental variables)"):
-        st.dataframe(data["halo"], use_container_width=True, hide_index=True)
+        st.dataframe(data["halo"], use_container_width=True, hide_index=True, key="t6_df_halo")
 
     st.divider()
     story_card(
@@ -759,14 +761,14 @@ with tabs[5]:
     fig_fc.add_trace(go.Scatter(x=fut["date"], y=fut["forecast_bau"], mode="lines", name="If unchanged", line=dict(color=AMBER, width=2.4)))
     fig_fc.add_trace(go.Scatter(x=fut["date"], y=fut["forecast_policy_25"], mode="lines", name="With ₹25 fee (488/night)", line=dict(color=GREEN, width=2.2, dash="dash")))
     style_plotly(fig_fc, 360).update_layout(title="Daily Night Orders & 4-Week Forecast", xaxis_title="Date", yaxis_title="Night orders per day", legend=dict(orientation="h", y=1.08))
-    st.plotly_chart(fig_fc, use_container_width=True)
+    st.plotly_chart(fig_fc, use_container_width=True, key="t6_chart_fc")
     fc1, fc2 = st.columns(2)
     with fc1:
         st.caption("Forecast model check (last 2 weeks held back)")
-        st.dataframe(data["fc_bt"].style.format({"mae": "{:.2f}", "rmse": "{:.2f}", "mape_pct": "{:.2f}%"}), use_container_width=True, hide_index=True)
+        st.dataframe(data["fc_bt"].style.format({"mae": "{:.2f}", "rmse": "{:.2f}", "mape_pct": "{:.2f}%"}), use_container_width=True, hide_index=True, key="t6_df_bt")
     with fc2:
         st.caption("City weekly orders @ ₹25 fee (4 vs 2 night stores)")
-        st.dataframe(data["fc_city"].style.format({"bau_orders": "{:,.0f}", "policy_25_orders": "{:,.0f}", "orders_per_store_night_4_pol25": "{:.1f}", "orders_per_store_night_2_pol25": "{:.1f}"}), use_container_width=True, hide_index=True)
+        st.dataframe(data["fc_city"].style.format({"bau_orders": "{:,.0f}", "policy_25_orders": "{:,.0f}", "orders_per_store_night_4_pol25": "{:.1f}", "orders_per_store_night_2_pol25": "{:.1f}"}), use_container_width=True, hide_index=True, key="t6_df_fc_city")
 
 # -----------------------------------------------------------------------------
 # TAB 7: ASK THE DATA (BONUS 3)
@@ -789,24 +791,25 @@ with tabs[6]:
         if btn_cols[i % 2].button(sq, key=f"sq_{i}", use_container_width=True):
             picked = sq
 
-    user_q = st.chat_input("Type a question (e.g., 'Who are the top 10 riders at night?' or 'Compare on-time vs late refunds')...")
+    user_q = st.chat_input("Type a question (e.g., 'Who are the top 10 riders at night?' or 'Compare on-time vs late refunds')...", key="t7_chat_input")
     active_q = user_q or picked
 
     if active_q:
         st.session_state.chat_history.append(ask_data.ask(active_q, DB_PATH))
 
-    for item in reversed(st.session_state.chat_history):
+    for rev_i, item in enumerate(reversed(st.session_state.chat_history)):
+        msg_idx = len(st.session_state.chat_history) - 1 - rev_i
         with st.chat_message("user"):
             st.write(item["question"])
         with st.chat_message("assistant"):
             st.write(item["intro"])
-            st.dataframe(item["df"], use_container_width=True, hide_index=True)
+            st.dataframe(item["df"], use_container_width=True, hide_index=True, key=f"t7_chat_df_{msg_idx}")
             spec = item["chart_spec"]
             if spec and spec != "none" and len(item["df"]) > 1:
                 ctype, xcol, ycol = spec.split(":")
                 if xcol in item["df"].columns and ycol in item["df"].columns:
                     fig_a = px.line(item["df"], x=xcol, y=ycol, markers=True, color_discrete_sequence=[FOREST]) if ctype == "line" else px.bar(item["df"], x=xcol, y=ycol, color_discrete_sequence=[FOREST])
                     style_plotly(fig_a, 270)
-                    st.plotly_chart(fig_a, use_container_width=True)
+                    st.plotly_chart(fig_a, use_container_width=True, key=f"t7_chat_chart_{msg_idx}")
             with st.expander("View SQL query"):
                 st.code(item["sql"], language="sql")
