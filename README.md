@@ -11,7 +11,7 @@ Zippto added midnight-to-4 AM delivery across 4 cities 8 weeks ago and gave free
 | **GitHub Repo (Code, SQL & Notebook)** | https://github.com/bilalcodess/Zippto-Night-Owl-Answers |
 | **1-Page CFO Memo PDF** | [reports/CFO_Memo.pdf](reports/CFO_Memo.pdf) |
 
-## The Story in 30 Seconds
+## Summary
 
 Night delivery **loses ₹21.52 per order** right now (total loss: **₹6.32 lakh** in 8 weeks), while day orders make **₹97.17 per order**. Two things cause the loss: the **₹2,300 fixed cost** to keep each store open at night, and **free delivery** for half of users.
 
@@ -26,7 +26,7 @@ At first, free delivery looked helpful (**+14.85% more night orders** over 8 wee
 | Deliverable | File | What You Will Find |
 |---|---|---|
 | **1-Page CFO Memo** | [`reports/CFO_Memo.pdf`](reports/CFO_Memo.pdf) · [MD](reports/CFO_Memo.md) | Clear decision, 3 key findings, risks, and 30/60/90-day plan |
-| **Full Report (M1–M7 + Bonus)** | [`reports/Zippto_Night_Owl_Report.pdf`](reports/Zippto_Night_Owl_Report.pdf) · [MD](reports/Zippto_Night_Owl_Report.md) | Plain-English story, 12-question answer table + SQL, embedded CFO memo, AI judgment, walkthrough answers |
+| **Full Report (M1–M7 + Bonus)** | [`reports/Zippto_Night_Owl_Report.pdf`](reports/Zippto_Night_Owl_Report.pdf) · [MD](reports/Zippto_Night_Owl_Report.md) | Full analysis, 12-question answer table + SQL, embedded CFO memo, and AI judgment |
 | **Interactive Dashboard** | [`app/dashboard.py`](app/dashboard.py) | 7 clean tabs: filters, drill-down, turnaround simulator, forecast, and Ask the Data SQL chat |
 | **SQL Script** | [`sql/zippto_analysis.sql`](sql/zippto_analysis.sql) | Full cleaning logic, materialized tables, and all 12 verified queries |
 | **Executed Notebook** | [`notebooks/zippto_night_owl_analysis.ipynb`](notebooks/zippto_night_owl_analysis.ipynb) | End-to-end Python + SQL notebook with saved tables and charts |

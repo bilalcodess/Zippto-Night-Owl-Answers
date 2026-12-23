@@ -2,7 +2,7 @@
 
 **Quick Links:** [Live Dashboard](https://zippto-night-owl-answers-hjgkoaubdmqrzj9bpccaah.streamlit.app/) · [Public Report PDF](https://drive.google.com/file/d/1QL4pWAAtWtwcM4zg5nLbpk8ivy5Hfyy-/view?usp=sharing) · [GitHub Repo](https://github.com/bilalcodess/Zippto-Night-Owl-Answers) · [1-Page CFO Memo](./CFO_Memo.pdf)
 
-## Read This First: The Night Owl Story
+## Executive Summary
 
 Zippto started midnight-to-4 AM delivery across 4 cities 8 weeks ago and gave free delivery to half of its users. **Right now, night orders lose ₹21.52 each** (total loss: **₹6.32 lakh** in 8 weeks), while day orders make **₹97.17**.
 
@@ -486,13 +486,4 @@ Expect about **3,413 night orders per week (~488/night)** once the ₹25 fee is 
 ---
 
 ## Bonus 3 — Ask the Data Chat
-Live inside Tab 7 of the [Streamlit Dashboard](https://zippto-night-owl-answers-hjgkoaubdmqrzj9bpccaah.streamlit.app/). Converts plain-English questions into read-only SQLite queries (city profit, stores, riders, late orders, refunds, weekly lift, promos, day-of-week demand, and cleanup counts) with zero made-up answers.
-
----
-
-## Appendix — 3 Walkthrough Answers (Plain English)
-
-1. **A cleaning decision:** *"Why did you remove 3,702 duplicates instead of 1,133?"* — Only 1,133 rows were exact copies. The other 2,569 were the exact same order saved twice with a different city spelling (like `Mumbai` vs `Bombay`) or in UTC vs IST. Removing them only after cleaning cities and time zones prevents double-counting **₹13.7 lakh** of hidden duplicate sales (**₹19.7 lakh** across all 3,461 delivered duplicates).
-2. **How you computed profit per order:** *"Walk me through −₹21.52 per night order."* — Per `cost_sheet.json`: take 22% of `(₹475.08 − ₹10.84 discount)` + `₹11.58` fee = `₹113.71` revenue. Subtract `₹58.00` rider pay and `₹7.00` packaging = `+₹48.71` before store cost. Subtract `₹70.23` fixed store cost (`16 stores × 56 nights × ₹2,300 = ₹20.61 lakh ÷ 29,343 orders`) = **`−₹21.52/order`**. (If refunds are also removed from the 22% margin, it is `−₹24.36/order` — same decision.)
-3. **Could the A/B test result be wrong?** — Yes, in **four** ways we checked: (a) **Timing:** pooling all 8 weeks *is* misleading — the +14.85% lift fell to −0.03% by Week 16. (b) **Fairness:** both groups passed split checks (p = 0.34) and started balanced (`|SMD| < 0.03`). (c) **Rider crowding:** busy nights did not slow down control deliveries (`r = +0.004`). (d) **Time limit:** 8 weeks cannot rule out loyalty building over 6–12 months, which is why we keep Bengaluru and Mumbai open instead of shutting Night Owl down completely.
-
+Live inside Tab 7 of the [Streamlit Dashboard](https://zippto-night-owl-answers-hjgkoaubdmqrzj9bpccaah.streamlit.app/). Converts natural-language questions into read-only SQLite queries (city profit, stores, riders, late orders, refunds, weekly lift, promos, day-of-week demand, and cleanup counts).
