@@ -1,0 +1,130 @@
+q_num,question,answer,sql_query,notes
+1,How many delivered orders are there after cleaning (all 16 weeks)?,"316,981 delivered orders","SELECT COUNT(*) AS delivered_orders
+FROM v_delivered_orders;","340,249 raw - 3,702 dup order_ids - 900 test - 8,661 cancelled - 10,005 refund rows = 316,981."
+2,"Net GMV (GMV minus refunds) by city since launch, ranked.","#1 Bengaluru: ₹32,123,771.74 | #2 Mumbai: ₹29,164,027.49 | #3 Gurugram: ₹17,017,372.66 | #4 Hyderabad: ₹16,815,852.52","SELECT
+    RANK() OVER (ORDER BY SUM(net_gmv) DESC) AS city_rank,
+    city,
+    COUNT(*) AS orders,
+    ROUND(SUM(gmv), 2) AS gross_gmv,
+    ROUND(SUM(refund_amount), 2) AS refunds,
+    ROUND(SUM(net_gmv), 2) AS net_gmv
+FROM v_delivered_orders
+WHERE since_launch = 1
+GROUP BY city
+ORDER BY net_gmv DESC;","Refunds linked to parent order_id (not refund timestamp). Total net GMV = ₹95,121,024.41."
+3,Share of orders since launch that are night orders (%).,"16.89% (29,343 / 173,726)","SELECT
+    SUM(is_night) AS night_orders,
+    COUNT(*) AS total_orders,
+    ROUND(100.0 * SUM(is_night) / COUNT(*), 4) AS night_share_pct
+FROM v_delivered_orders
+WHERE since_launch = 1;",Exact: 16.8904%. Night = 00:00–03:59:59 IST on/after 2026-09-28.
+4,Average order value (GMV) of night and day orders since launch.,Night: ₹475.08 | Day: ₹575.30,"SELECT
+    day_part,
+    COUNT(*) AS orders,
+    ROUND(AVG(gmv), 2) AS aov_gmv
+FROM v_delivered_orders
+WHERE since_launch = 1
+GROUP BY day_part
+ORDER BY day_part DESC;",Night baskets are ₹100.22 (-17.4%) smaller than day baskets.
+5,On-time % (delivered within promised minutes) for night and day orders since launch.,Night: 80.31% | Day: 66.58%,"SELECT
+    day_part,
+    SUM(is_on_time) AS on_time_orders,
+    COUNT(*) AS total_orders,
+    ROUND(100.0 * SUM(is_on_time) / COUNT(*), 4) AS on_time_pct
+FROM v_delivered_orders
+WHERE since_launch = 1
+GROUP BY day_part
+ORDER BY day_part DESC;","Uses delivered_minutes <= promised_minutes (night promise = 15 min, day promise = 10 min). If strict <: Night 71.66%, Day 55.63%."
+6,Contribution margin per order for night and day orders since launch.,Night: -₹21.52 | Day: +₹97.17,"WITH night_store_fixed AS (
+    SELECT SUM(store_night_cost) AS total_store_cost, COUNT(*) AS store_nights
+    FROM v_store_nights_since_launch
+)
+SELECT
+    d.day_part,
+    COUNT(*) AS orders,
+    ROUND(AVG(d.net_revenue), 4) AS avg_net_revenue,
+    ROUND(AVG(d.rider_cost_per_order), 4) AS avg_rider_cost,
+    ROUND(AVG(d.packaging_cost), 4) AS avg_packaging_cost,
+    ROUND(CASE WHEN d.day_part = 'night' THEN (SELECT total_store_cost FROM night_store_fixed) / COUNT(*) ELSE 0.0 END, 4) AS avg_store_cost,
+    ROUND((SUM(d.cm_before_store) - CASE WHEN d.day_part = 'night' THEN (SELECT total_store_cost FROM night_store_fixed) ELSE 0.0 END) / COUNT(*), 4) AS cm_per_order,
+    ROUND(SUM(d.cm_before_store) - CASE WHEN d.day_part = 'night' THEN (SELECT total_store_cost FROM night_store_fixed) ELSE 0.0 END, 2) AS total_cm
+FROM v_delivered_orders d
+WHERE d.since_launch = 1
+GROUP BY d.day_part
+ORDER BY d.day_part DESC;","Exact cost_sheet.json formula incl. all 896 store-nights (16 stores × 56 nights × ₹2,300 = ₹2,060,800; 0 zero-order store-nights). Total night CM = -₹631,513.43; day CM = +₹14,030,313.76. Ex-refund sensitivity (56 nights): Night -₹24.36 | Day +₹94.88."
+7,Which city has the most negative contribution margin per night order?,"Hyderabad (-₹52.14/order; total -₹263,896.17)","WITH city_store_cost AS (
+    SELECT city, SUM(store_night_cost) AS store_cost, COUNT(*) AS store_nights
+    FROM v_store_nights_since_launch
+    GROUP BY city
+)
+SELECT
+    d.city,
+    COUNT(*) AS night_orders,
+    ROUND(SUM(d.cm_before_store) / COUNT(*), 2) AS cm_before_store_per_order,
+    ROUND(c.store_cost / COUNT(*), 2) AS store_cost_per_order,
+    ROUND((SUM(d.cm_before_store) - c.store_cost) / COUNT(*), 2) AS cm_per_night_order,
+    ROUND(SUM(d.cm_before_store) - c.store_cost, 2) AS total_night_cm
+FROM v_delivered_orders d
+JOIN city_store_cost c ON d.city = c.city
+WHERE d.since_launch = 1 AND d.is_night = 1
+GROUP BY d.city, c.store_cost
+ORDER BY cm_per_night_order ASC;","Gurugram is a close #2 (-₹50.65/order; total -₹265,379.95). Mumbai (-₹9.41), Bengaluru (-₹1.77). Ex-refund sensitivity (56 nights): Hyderabad -₹54.67."
+8,Night repeat rate: % of customers with >=1 night order since launch who placed 2+.,"85.72% (7,687 / 8,968)","WITH cust_night AS (
+    SELECT customer_id, COUNT(*) AS night_orders
+    FROM v_delivered_orders
+    WHERE since_launch = 1 AND is_night = 1
+    GROUP BY customer_id
+)
+SELECT
+    SUM(CASE WHEN night_orders >= 2 THEN 1 ELSE 0 END) AS repeat_customers,
+    COUNT(*) AS night_customers,
+    ROUND(100.0 * SUM(CASE WHEN night_orders >= 2 THEN 1 ELSE 0 END) / COUNT(*), 4) AS night_repeat_rate_pct
+FROM cust_night;",Exact: 85.7159%. Free delivery: 88.11% vs Control: 83.26%.
+9,Refund rate (refunded GMV as % of GMV) for night and day orders since launch.,Night: 2.72% | Day: 1.81%,"SELECT
+    day_part,
+    ROUND(SUM(gmv), 2) AS gross_gmv,
+    ROUND(SUM(refund_amount), 2) AS refunded_gmv,
+    ROUND(100.0 * SUM(refund_amount) / SUM(gmv), 4) AS refund_rate_pct
+FROM v_delivered_orders
+WHERE since_launch = 1
+GROUP BY day_part
+ORDER BY day_part DESC;",Exact: Night 2.7188% (4.62% of orders) vs Day 1.8104% (2.99% of orders) — 1.50x higher despite 80.3% on-time rate.
+10,How many duplicate order rows did you remove?,"3,702 duplicate rows","SELECT
+    COUNT(*) - COUNT(DISTINCT order_id) AS duplicate_order_rows_removed
+FROM orders_raw;","1,133 exact raw + 1,022 city-variant + 775 UTC/IST-variant + 772 both. (3,685 non-test + 17 test; every pair identical on normalized business fields.)"
+11,How many raw rows have timestamps stamped in UTC?,"102,224 raw rows","SELECT
+    SUM(CASE WHEN source_system = 'legacy_pos' THEN 1 ELSE 0 END) AS raw_utc_rows
+FROM orders_raw;","100% of source_system='legacy_pos' (all end with 'Z', 0 mismatch). After dedup preferring 'app', 100,118 kept rows originated from legacy_pos."
+12,Experiment: night orders per assigned user (free_delivery vs control) and % lift.,"free_delivery: 0.7467 (15,754/21,098) | control: 0.6501 (13,589/20,902) | Lift: +14.85%","WITH grp_users AS (
+    SELECT experiment_group, COUNT(*) AS assigned_users
+    FROM experiment_assignment
+    GROUP BY experiment_group
+),
+grp_orders AS (
+    SELECT
+        e.experiment_group,
+        COUNT(*) AS night_orders
+    FROM v_delivered_orders d
+    JOIN experiment_assignment e ON d.customer_id = e.customer_id
+    WHERE d.since_launch = 1 AND d.is_night = 1
+    GROUP BY e.experiment_group
+),
+rates AS (
+    SELECT
+        u.experiment_group,
+        u.assigned_users,
+        COALESCE(o.night_orders, 0) AS night_orders,
+        1.0 * COALESCE(o.night_orders, 0) / u.assigned_users AS night_orders_per_user
+    FROM grp_users u
+    LEFT JOIN grp_orders o ON u.experiment_group = o.experiment_group
+)
+SELECT
+    experiment_group,
+    assigned_users,
+    night_orders,
+    ROUND(night_orders_per_user, 6) AS night_orders_per_user,
+    ROUND(100.0 * (
+        night_orders_per_user / (SELECT night_orders_per_user FROM rates WHERE experiment_group = 'control') - 1.0
+    ), 2) AS lift_vs_control_pct
+FROM rates
+ORDER BY experiment_group DESC;",Exact lift: +14.854998% (rounds to +14.85%; Welch p=1.66e-10). CRITICAL: decays from +36.57% in W9 to -0.03% in W16 (novelty mirage!).

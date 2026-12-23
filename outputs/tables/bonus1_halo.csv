@@ -1,0 +1,7 @@
+method,estimate,ci_95_lo,ci_95_hi,p_value,interpretation
+"Naive observational (night vs non-night user, post day orders)",0.001813638827561359,-0.06943824966174575,0.07306552731686847,0.9602110190431954,Confounded by user baseline activity; still flat (+0.002).
+"Observational DiD (post - pre day orders, night vs non-night)",-0.05300561140506792,-0.1140692152676806,0.008057992457544766,0.08889780166648438,"Marginally negative (slight noise/cannibalization hint, p=0.089)."
+Controlled DiD (adjusting city + signup tenure),-0.05311570669305812,-0.11419046295647331,0.00795904957035707,0.08827870009831218,Unchanged after controls — no day halo effect.
+Randomized ITT (free_delivery -> post day orders),0.03262988520956345,-0.025976934204082834,0.09123670462320974,0.27517003059027645,Causal test: statistically indistinguishable from 0.
+Randomized DiD (free_delivery -> post minus pre day orders),0.03917875798818984,-0.010897110452682893,0.08925462642906257,0.12516505201197387,Most precise causal test; zero evidence of day habit lift.
+2SLS / Wald IV (Δ day orders per 1 incremental night order),0.33786507276718947,-0.31096860002476223,0.9917674110894271,0.27517003059027645,Wide CI spans cannibalization to modest halo; inconclusive.

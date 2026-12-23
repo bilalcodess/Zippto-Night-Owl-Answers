@@ -1,0 +1,8 @@
+# Generated large SQLite DB (auto-built by src/pipeline.py or dashboard on first run)
+outputs/zippto.db
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.streamlit/secrets.toml
+.env
+*.tmp

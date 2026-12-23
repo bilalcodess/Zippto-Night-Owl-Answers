@@ -1,0 +1,5 @@
+duplicate_type,exact_raw,diff_src,diff_city,diff_ts_raw,diff_ts_ist,duplicate_pairs
+Exact full-row duplicate,True,False,False,False,False,1133
+"Same system, different city spelling",False,False,True,False,False,1022
+"Cross-system (IST vs UTC), same city",False,True,False,True,False,775
+Cross-system (IST vs UTC) + different city spelling,False,True,True,True,False,772

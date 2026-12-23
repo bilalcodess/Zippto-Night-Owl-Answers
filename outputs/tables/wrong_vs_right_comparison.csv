@@ -1,0 +1,10 @@
+metric,naive_bug,naive_value,clean_value,error_magnitude
+Duplicate rows removed (Q10),drop_duplicates() (full-row exact only),"1,133","3,702","-2,569 dupes missed"
+"Delivered orders, 16 wks (Q1)",drop_duplicates() (full-row exact only),"319,394","316,981","+2,413 double-counted"
+Night orders since launch,No UTC->IST conversion,"23,876","29,343","-5,467 (-18.6%)"
+Night order share % (Q3),No UTC->IST conversion,13.76%,16.89%,-3.13 pp
+Night on-time % (Q5),No UTC->IST conversion,78.84%,80.31%,-1.47 pp
+Night refund rate % (Q9),Filter refunds by refund created_at (+6h lag),3.71%,2.72%,+0.99 pp
+Experiment night orders/user lift,Ignore novelty effect (pool W9-W16),+14.85% (p=1.7e-10),-0.03% in W16 (p=0.994),-14.88 pp decay to zero
+Night CM / order (Q6),Store-night grid to max(refund ts) = 57 phantom nights (2026-11-23),−₹25.62 (ex-ref) / −₹22.78 (spec),−₹24.36 (ex-ref) / −₹21.52 (spec),"−₹1.25/ord (₹36,800 fake cost)"
+Hyderabad night CM / order (Q7),"57 phantom nights (4 × ₹2,300 fake cost on 2026-11-23)",−₹56.49 (ex-ref) / −₹53.96 (spec),−₹54.67 (ex-ref) / −₹52.14 (spec),"−₹1.82/ord (₹9,200 fake cost)"
