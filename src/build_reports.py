@@ -345,7 +345,7 @@ def build_full_report(ctx: dict) -> None:
     ], columns=["What AI / First Pass Got Wrong", "How I Caught & Fixed It", "Why It Mattered"])
 
     walkthrough_md = """
-1. **A cleaning decision:** *"Why did you remove 3,702 duplicates instead of 1,133?"* — Only 1,133 rows were exact copies. The other 2,569 were the exact same order saved twice with a different city spelling (like `Mumbai` vs `Bombay`) or in UTC vs IST. Removing them only after cleaning cities and time zones prevents double-counting ~₹14 lakh of sales.
+1. **A cleaning decision:** *"Why did you remove 3,702 duplicates instead of 1,133?"* — Only 1,133 rows were exact copies. The other 2,569 were the exact same order saved twice with a different city spelling (like `Mumbai` vs `Bombay`) or in UTC vs IST. Removing them only after cleaning cities and time zones prevents double-counting **₹13.7 lakh** of hidden duplicate sales (**₹19.7 lakh** across all 3,461 delivered duplicates).
 2. **How you computed profit per order:** *"Walk me through −₹21.52 per night order."* — Per `cost_sheet.json`: take 22% of `(₹475.08 − ₹10.84 discount)` + `₹11.58` fee = `₹113.71` revenue. Subtract `₹58.00` rider pay and `₹7.00` packaging = `+₹48.71` before store cost. Subtract `₹70.23` fixed store cost (`16 stores × 56 nights × ₹2,300 = ₹20.61 lakh ÷ 29,343 orders`) = **`−₹21.52/order`**. (If refunds are also removed from the 22% margin, it is `−₹24.36/order` — same decision.)
 3. **Could the A/B test result be wrong?** — Yes, in **four** ways we checked: (a) **Timing:** pooling all 8 weeks *is* misleading — the +14.85% lift fell to −0.03% by Week 16. (b) **Fairness:** both groups passed split checks (p = 0.34) and started balanced (`|SMD| < 0.03`). (c) **Rider crowding:** busy nights did not slow down control deliveries (`r = +0.004`). (d) **Time limit:** 8 weeks cannot rule out loyalty building over 6–12 months, which is why we keep Bengaluru and Mumbai open instead of shutting Night Owl down completely.
 """
@@ -652,6 +652,7 @@ Live inside Tab 7 of the [Streamlit Dashboard]({LIVE_DASHBOARD_URL}). Converts p
       'The exact SQL query that produced each answer follows right after.',
       cls="note",
   )}
+  {note_html('<b>How to read Q6 vs overall profit:</b> Combined across day + night, Zippto still makes <span class="pos">+₹77.13/order</span> because 83% of orders are profitable daytime orders. Only night orders lose money (<span class="neg">−₹21.52/order</span>). Read Q6, Q7, and Q12 together for the full picture.')}
   {df_to_html_table(ans_summary)}
   <h3>Exact SQL Queries &amp; Notes</h3>
   {ans_cards}
@@ -747,7 +748,7 @@ Live inside Tab 7 of the [Streamlit Dashboard]({LIVE_DASHBOARD_URL}). Converts p
   <p style="font-size:8.2pt;"><b>Live SQL Chat:</b> Tab 7 of the <a href="{LIVE_DASHBOARD_URL}" style="color:#0F5132; font-weight:700;">Streamlit Dashboard</a> turns plain-English questions (cities, stores, riders, late orders, refunds, weekly lift, promos, weekday demand, cleanup counts) into verified read-only SQLite queries.</p>
   <h3>3 Expected Walkthrough Questions — Simple Answers</h3>
   <ol style="font-size:8.1pt; line-height:1.48;">
-    <li><b>A cleaning decision:</b> Only 1,133 duplicates were exact copies. We matched by <code>order_id</code> after fixing city names and UTC→IST time zones, removing all <b>3,702 duplicates</b> (~₹14 lakh double-counted sales avoided).</li>
+    <li><b>A cleaning decision:</b> Only 1,133 duplicates were exact copies. We matched by <code>order_id</code> after fixing city names and UTC→IST time zones, removing all <b>3,702 duplicates</b> (₹13.7 lakh hidden duplicate sales; ₹19.7 lakh across all delivered duplicates).</li>
     <li><b>How margin was built:</b> Per <code>cost_sheet.json</code>: 22% of (₹475.08 − ₹10.84) + ₹11.58 fee = ₹113.71 revenue, minus ₹58 rider pay, ₹7 packaging, and ₹70.23 fixed store cost (₹20.61 lakh ÷ 29,343 across 896 store-nights) = <b>−₹21.52/order</b> (ex-refund: −₹24.36).</li>
     <li><b>Could the A/B test be wrong?</b> Yes — pooling 8 weeks hides the drop from +36.6% (Week 9) to −0.03% (Week 16). Split checks passed (p = 0.34), groups started equal (|SMD| &lt; 0.03), busy nights did not slow riders (r = +0.004), and 8 weeks cannot prove long-term loyalty past a quarter.</li>
   </ol>

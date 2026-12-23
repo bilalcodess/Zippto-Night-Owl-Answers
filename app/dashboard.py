@@ -192,6 +192,13 @@ def story_card(kicker: str, title: str, body_html: str, action_html: str = "", v
     )
 
 
+def fmt_inr(v: float, decimals: int = 0, plus: bool = False) -> str:
+    if v < 0:
+        return f"−₹{abs(v):,.{decimals}f}"
+    sign = "+" if (plus and v > 0) else ""
+    return f"{sign}₹{v:,.{decimals}f}"
+
+
 def chart_note(body_html: str) -> None:
     st.markdown(
         f'<div style="font-size:0.84rem; color:#2D3138; background:#FFFFFF; border-left:3px solid #D6D1C6; '
@@ -396,12 +403,12 @@ with tabs[0]:
     cm_per_order = total_cm / n_orders
 
     k1, k2, k3, k4, k5, k6 = st.columns(6)
-    k1.metric("Orders", f"{n_orders:,}", f"{100*f['is_night'].mean():.1f}% at night")
-    k2.metric("Net Sales (GMV)", f"₹{net_gmv/1e6:.2f}M", f"Gross ₹{gross_gmv/1e6:.2f}M")
-    k3.metric("Avg. Basket", f"₹{aov:.2f}")
-    k4.metric("Profit / Order", f"₹{cm_per_order:+.2f}", f"Total ₹{total_cm/1e5:+.2f}L")
-    k5.metric("Repeat Customers", f"{repeat_rate:.2f}%", f"{len(cust_counts):,} buyers")
-    k6.metric("On-Time %", f"{on_time_pct:.2f}%", f"Refunds {refund_gmv_pct:.2f}%")
+    k1.metric("Orders", f"{n_orders:,}", f"{100*f['is_night'].mean():.1f}% at night", delta_color="off")
+    k2.metric("Net Sales (GMV)", f"₹{net_gmv/1e6:.2f}M", f"Gross ₹{gross_gmv/1e6:.2f}M", delta_color="off")
+    k3.metric("Avg. Basket", f"₹{aov:.2f}", "Night ₹475 · Day ₹575" if ("00-03 Night" in sel_hbs and len(sel_hbs) > 1) else None, delta_color="off")
+    k4.metric("Profit / Order", fmt_inr(cm_per_order, 2, plus=True), f"Total {fmt_inr(total_cm/1e5, 2, plus=True)}L", delta_color="off")
+    k5.metric("Repeat Customers", f"{repeat_rate:.2f}%", f"{len(cust_counts):,} buyers", delta_color="off")
+    k6.metric("On-Time %", f"{on_time_pct:.2f}%", f"Refunds {refund_gmv_pct:.2f}% GMV", delta_color="off")
 
     if len(sel_exp) == 1:
         st.caption(f"Showing only `{sel_exp[0]}`. Fixed night store cost is split per order across both groups because stores are shared.")
@@ -419,7 +426,10 @@ with tabs[0]:
         )
         style_plotly(fig_wk, 340).update_layout(legend_title_text="", legend=dict(orientation="h", y=1.08))
         st.plotly_chart(fig_wk, use_container_width=True, key="t1_chart_wk")
-        chart_note('<b>What to notice:</b> Orders jumped by <span class="key">~3,600 per week</span> in Week 9 — all from the new midnight–4 AM slot.')
+        if week_range[0] < 9:
+            chart_note('<b>What to notice:</b> Before Week 9 there were <span class="key">zero night orders</span> (~17.9k/wk). Starting Week 9, midnight–4 AM adds <span class="key">~3,668 orders/week</span> (bringing total to ~21.7k/wk).')
+        else:
+            chart_note('<b>What to notice:</b> Total orders stayed steady around <span class="key">21.4k–22.0k/week</span>. The dark green part is midnight–4 AM (<span class="key">~3,668 orders/week</span>). Switch Period on the left to <i>All 16 Weeks</i> to see the Week 9 launch jump.')
 
     with c2:
         hb_order = ["00-03 Night", "06-11 Morning", "12-16 Afternoon", "17-21 Evening", "22-23 Late Eve"]
@@ -436,6 +446,8 @@ with tabs[0]:
         chart_note('<b>What to notice:</b> Daytime is green everywhere (<span class="pos">₹89–₹100</span>). Only the night column is red — worst in <span class="neg">Hyderabad (−₹52)</span> and <span class="neg">Gurugram (−₹51)</span>.')
 
     st.markdown("#### Drill Down Into the Numbers")
+    if "00-03 Night" in sel_hbs and len(sel_hbs) > 1:
+        chart_note('<b>Important:</b> This table combines <b>Day (83%) and Night (17%)</b> together — that is why every city looks profitable here (<span class="pos">+₹72 to +₹80/order</span>). Pick <b>City → Store → Day/Night</b> below (or select only <i>00-03 Night</i> on the left) to see the night loss separately.')
     drill_level = st.radio("Group by:", ["City", "Store", "Hour (IST)", "City → Store → Day/Night"], horizontal=True, key="t1_drill_level")
     gcols = {
         "City": ["city"],
@@ -461,12 +473,18 @@ with tabs[0]:
         .reset_index()
     )
     dd["refund_gmv_pct"] = dd["refund_gmv_pct"] / dd["gross_gmv"]
+    dd_disp = dd.rename(columns={
+        "city": "City", "store_id": "Store", "night_enabled": "Night Open?", "hour": "Hour", "day_part": "Day/Night",
+        "orders": "Orders", "gross_gmv": "Gross GMV", "net_gmv": "Net GMV", "aov": "Avg Basket",
+        "delivery_fee": "Avg Fee", "profit_before_store": "Pre-Store", "store_cost_ord": "Store/Ord",
+        "profit_per_order": "Profit/Ord", "total_profit": "Total Profit", "on_time_pct": "On-Time %", "refund_gmv_pct": "Refund %",
+    })
     st.dataframe(
-        dd.style.format({
-            "gross_gmv": "₹{:,.0f}", "net_gmv": "₹{:,.0f}", "aov": "₹{:.2f}",
-            "delivery_fee": "₹{:.2f}", "profit_before_store": "₹{:.2f}",
-            "store_cost_ord": "₹{:.2f}", "profit_per_order": "₹{:+.2f}",
-            "total_profit": "₹{:+,.0f}", "on_time_pct": "{:.2f}%", "refund_gmv_pct": "{:.2f}%",
+        dd_disp.style.format({
+            "Orders": "{:,}", "Gross GMV": "₹{:,.0f}", "Net GMV": "₹{:,.0f}", "Avg Basket": "₹{:.2f}",
+            "Avg Fee": "₹{:.2f}", "Pre-Store": "₹{:.2f}",
+            "Store/Ord": "₹{:.2f}", "Profit/Ord": lambda v: fmt_inr(v, 2, plus=True),
+            "Total Profit": lambda v: fmt_inr(v, 0, plus=True), "On-Time %": "{:.2f}%", "Refund %": "{:.2f}%",
         }),
         use_container_width=True, hide_index=True, key="t1_df_drill",
     )
@@ -582,13 +600,27 @@ with tabs[1]:
             "Fixed Store Cost": scost, "8-Wk Profit": pnl, "Profit / Order": pnl / o if o > 0 else 0.0,
         })
     tot_pnl = tot_cm_bs - tot_store
+    be_avg_fee = NIGHT_STORE_COST / (data["summary"]["unit_economics"]["cm_bs_ctrl"] + (sim_fee - 25.0))
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("8-Week Night Profit", f"₹{tot_pnl:+,.0f}", f"₹{tot_pnl - (-631513.43):+,.0f} vs today")
-    m2.metric("Yearly Run Rate", f"₹{tot_pnl * (365/56):+,.0f}")
+    m1.metric("8-Week Night Profit", fmt_inr(tot_pnl, 0, plus=True), f"{fmt_inr(tot_pnl - (-631513.43), 0, plus=True)} vs today", delta_color="off")
+    m2.metric("Yearly Run Rate", fmt_inr(tot_pnl * (365/56), 0, plus=True))
     m3.metric("Open Night Stores", f"{4 + sim_mum_stores + 2*sim_t2_stores} of 16")
-    m4.metric("Orders/Night to Break Even", f"{NIGHT_STORE_COST / (ss_map['Bengaluru']['cm_before_store_at_25'] + (sim_fee - 25.0)):.1f}")
-    st.dataframe(pd.DataFrame(sim_rows).style.format({"Fixed Store Cost": "₹{:,.0f}", "8-Wk Profit": "₹{:+,.0f}", "Profit / Order": "₹{:+.2f}"}), use_container_width=True, hide_index=True, key="t2_df_sim")
-    chart_note('<b>Try this:</b> Slide <i>Orders kept in GUR &amp; HYD</i> from <span class="pos">90%</span> down to <span class="neg">75%</span>, then set GUR &amp; HYD stores to <span class="key">0</span>. Below <span class="pos">86.1%</span> kept, pausing both cities earns more.')
+    m4.metric("Orders/Night to Break Even", f"{be_avg_fee:.1f}", "All-city avg at this fee", delta_color="off")
+    st.dataframe(
+        pd.DataFrame(sim_rows).style.format({
+            "Est. 8-Wk Orders": "{:,}",
+            "Orders / Night": "{:.1f}",
+            "Fixed Store Cost": "₹{:,.0f}",
+            "8-Wk Profit": lambda v: fmt_inr(v, 0, plus=True),
+            "Profit / Order": lambda v: fmt_inr(v, 2, plus=True),
+        }),
+        use_container_width=True, hide_index=True, key="t2_df_sim",
+    )
+    chart_note(
+        '<b>How to read this simulator:</b> With Gurugram &amp; Hyderabad cut to 2 stores at <span class="warn">85% orders kept</span>, total profit is <span class="pos">+₹57,140</span> '
+        '(because Gurugram loses ₹8,796 and Hyderabad makes ₹2,432). Set GUR &amp; HYD stores to <span class="key">0</span> to see our <span class="pos">+₹63,505 fallback</span> (Bengaluru + Mumbai only). '
+        'Only above <span class="pos">86.1% orders kept</span> does running 2 stores in Tier-2 beat pausing both cities.'
+    )
 
     with st.expander("See night promo code impact (NIGHT15) & refund quality note"):
         st.markdown(
@@ -643,15 +675,15 @@ with tabs[2]:
 
     novj = data["exp_nov_json"]
     e1, e2, e3, e4 = st.columns(4)
-    e1.metric("Was the test split fair?", "Yes (50.2% vs 49.8%)", "SRM p = 0.34")
-    e2.metric("Week 15–16 extra orders", f"+{novj['period_lifts']['W15-W16']['lift_pct']:.1f}%", "Not meaningful (p = 0.23)")
-    e3.metric("Did buyers order more often?", "3.47 vs 3.07 orders", "Early weeks drove the gap")
-    e4.metric("Rider slowdown risk?", "None found", f"Vol/on-time r = {novj['spillover_vol_ontime_corr']:+.3f}")
+    e1.metric("Was the test split fair?", "Yes (50.2% vs 49.8%)", "SRM p = 0.34", delta_color="off")
+    e2.metric("Week 15–16 extra orders", f"+{novj['period_lifts']['W15-W16']['lift_pct']:.1f}%", "Not meaningful (p = 0.23)", delta_color="off")
+    e3.metric("Did buyers order more often?", "3.47 vs 3.07 orders", "Early weeks drove the gap", delta_color="off")
+    e4.metric("Rider slowdown risk?", "None found", f"Vol/on-time r = {novj['spillover_vol_ontime_corr']:+.3f}", delta_color="off")
 
     st.markdown("#### Results by City (All 8 Weeks Combined)")
     hte_disp = data["exp_hte"][["city", "treat_orders_per_user", "control_orders_per_user", "lift_pct", "p_value", "treat_conv_pct", "control_conv_pct", "treat_cm_per_user", "control_cm_per_user"]].copy()
     hte_disp.columns = ["City", "Free Orders/User", "₹25 Orders/User", "8-Wk Lift %", "p-value", "Free Buyer %", "₹25 Buyer %", "Free Profit/User", "₹25 Profit/User"]
-    st.dataframe(hte_disp.style.format({"Free Orders/User": "{:.4f}", "₹25 Orders/User": "{:.4f}", "8-Wk Lift %": "{:+.1f}%", "p-value": "{:.4f}", "Free Buyer %": "{:.1f}%", "₹25 Buyer %": "{:.1f}%", "Free Profit/User": "₹{:+.2f}", "₹25 Profit/User": "₹{:+.2f}"}), use_container_width=True, hide_index=True, key="t3_df_hte")
+    st.dataframe(hte_disp.style.format({"Free Orders/User": "{:.4f}", "₹25 Orders/User": "{:.4f}", "8-Wk Lift %": "{:+.1f}%", "p-value": "{:.4f}", "Free Buyer %": "{:.1f}%", "₹25 Buyer %": "{:.1f}%", "Free Profit/User": lambda v: fmt_inr(v, 2, plus=True), "₹25 Profit/User": lambda v: fmt_inr(v, 2, plus=True)}), use_container_width=True, hide_index=True, key="t3_df_hte")
     chart_note('<b>Takeaway:</b> Even where orders rose most (<span class="key">Gurugram +21.9%</span>), free delivery <span class="neg">lost much more money per customer</span> in every single city.')
 
     with st.expander("Show detailed statistical proof (fairness check, confidence intervals, per-order table & CUPED)"):
@@ -689,6 +721,7 @@ with tabs[3]:
     )
     ans = data["answers"]
     st.dataframe(ans[["q_num", "question", "answer", "notes"]], use_container_width=True, hide_index=True, key="t4_df_ans")
+    chart_note('<b>Quick guide:</b> Read <b>Q6</b> (<span class="neg">−₹21.52 night</span> vs <span class="pos">+₹97.17 day</span>), <b>Q7</b> (<span class="neg">Hyderabad worst at −₹52.14</span>), and <b>Q12</b> (<span class="key">+14.85% average</span> — fades to <span class="neg">−0.03% in Week 16</span>) together to get the full story.')
     with st.expander("Inspect or re-run the SQL query for any question"):
         q_sel = st.selectbox("Select question:", [f"Q{r.q_num}: {r.question}" for r in ans.itertuples()], key="t4_q_sel")
         q_num_sel = int(q_sel.split(":")[0][1:])
