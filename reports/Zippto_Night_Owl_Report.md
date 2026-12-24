@@ -330,7 +330,7 @@ FROM orders_raw;
 
 ### Q12. Experiment: night orders per assigned user (free_delivery vs control) and % lift.
 - **Answer:** **free_delivery: 0.7467 (15,754/21,098) | control: 0.6501 (13,589/20,902) | Lift: +14.85%**
-- **Note:** Exact lift: +14.854998% (rounds to +14.85%; Welch p=1.66e-10). CRITICAL: decays from +36.57% in W9 to -0.03% in W16 (novelty mirage!).
+- **Note:** Exact lift: +14.854998% (rounds to +14.85%; Welch p=1.66e-10). CRITICAL: decays from +36.57% in W9 to -0.03% in W16 (short-lived launch spike).
 
 ```sql
 WITH grp_users AS (
@@ -579,7 +579,7 @@ To let anyone ask follow-up questions **without risking AI hallucinations or mad
 | Late deliveries / SLA | late, delay, on-time, minute | Average promised vs actual minutes, on-time %, and late order count by city. |
 | Top riders & weekday demand | rider / day of week / weekend | Top 10 riders by orders/speed/refunds, or night demand across Monday–Sunday. |
 
-### Three Live Executed Examples
+### Four Live Executed Examples
 ### Example 1: "Who are the top 10 riders by night orders?"
 Top 10 riders by night orders since launch:
 
@@ -668,4 +668,37 @@ ORDER BY day_of_week;
 | 5 - Friday | 4210 | 526.3 | 477.94 | 81.26 |
 | 6 - Saturday | 4166 | 520.8 | 473.56 | 80.84 |
 | 7 - Sunday | 4209 | 526.1 | 478.62 | 79.57 |
+
+### Example 4: "Show night profit by city"
+City sales and night profit since launch:
+
+```sql
+WITH city_store AS (
+    SELECT city, SUM(store_night_cost) AS store_cost
+    FROM v_store_nights_since_launch
+    GROUP BY city
+)
+SELECT
+    d.city,
+    COUNT(*) AS total_orders,
+    SUM(d.is_night) AS night_orders,
+    ROUND(SUM(d.net_gmv), 2) AS total_net_gmv,
+    ROUND(SUM(CASE WHEN d.is_night = 1 THEN d.cm_before_store ELSE 0 END) / NULLIF(SUM(d.is_night), 0), 2) AS night_profit_pre_store,
+    ROUND(cs.store_cost / NULLIF(SUM(d.is_night), 0), 2) AS night_store_cost_per_ord,
+    ROUND((SUM(CASE WHEN d.is_night = 1 THEN d.cm_before_store ELSE 0 END) - cs.store_cost) / NULLIF(SUM(d.is_night), 0), 2) AS night_cm_per_order,
+    ROUND(SUM(CASE WHEN d.is_night = 1 THEN d.cm_before_store ELSE 0 END) - cs.store_cost, 2) AS total_night_cm,
+    ROUND(100.0 * AVG(CASE WHEN d.is_night = 1 THEN d.is_on_time END), 2) AS night_on_time_pct
+FROM v_delivered_orders d
+JOIN city_store cs ON d.city = cs.city
+WHERE d.since_launch = 1
+GROUP BY d.city, cs.store_cost
+ORDER BY total_net_gmv DESC;
+```
+
+| city | total_orders | night_orders | total_net_gmv | night_profit_pre_store | night_store_cost_per_ord | night_cm_per_order | total_night_cm | night_on_time_pct |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Bengaluru | 58749 | 10070 | 32123771.74 | 49.39 | 51.16 | -1.77 | -17815.72 | 80.26 |
+| Mumbai | 53326 | 8973 | 29164027.49 | 48.01 | 57.42 | -9.41 | -84421.58 | 80.73 |
+| Gurugram | 31009 | 5239 | 17017372.66 | 47.68 | 98.34 | -50.65 | -265379.95 | 79.92 |
+| Hyderabad | 30642 | 5061 | 16815852.52 | 49.65 | 101.8 | -52.14 | -263896.17 | 80.08 |
 

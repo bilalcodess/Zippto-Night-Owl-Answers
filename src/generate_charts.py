@@ -410,7 +410,7 @@ def chart_07_novelty_decay() -> None:
         lbl = f"{yi:+.2f}%" if abs(yi) < 1 else f"{yi:+.1f}%{star}"
         ax1.text(xi, yi + off, lbl, ha="center", va="bottom", fontsize=8.5, fontweight="bold",
                  color=CRIMSON if xi == 16 else NAVY)
-    ax1.annotate("Novelty vanishes:\np = 0.994 in W16!", xy=(16, -0.03), xytext=(13.6, -11.5),
+    ax1.annotate("Extra orders gone:\np = 0.994 in W16", xy=(16, -0.03), xytext=(13.6, -11.5),
                  arrowprops=dict(arrowstyle="->", color=CRIMSON, lw=1.4), fontsize=8.8, fontweight="bold", color=CRIMSON)
     ax1.set_xticks(x)
     ax1.set_xticklabels([f"W{w}" for w in x], fontsize=9.5)
@@ -435,7 +435,7 @@ def chart_07_novelty_decay() -> None:
     ax2.grid(axis="x", visible=False)
     despine(ax2)
 
-    fig.suptitle("M4 Experiment Readout: The +14.85% Headline Lift Is a Classic Novelty Mirage", fontsize=14.5, fontweight="bold", color=NAVY, x=0.04, ha="left", y=1.03)
+    fig.suptitle("Free Delivery Test: The +14.85% Average Lift Faded to −0.03% by Week 16", fontsize=14.2, fontweight="bold", color=NAVY, x=0.04, ha="left", y=1.03)
     plt.tight_layout()
     fig.savefig(CHARTS_DIR / "07_experiment_novelty_decay.png")
     plt.close(fig)
