@@ -533,7 +533,16 @@ Over all 8 weeks, free delivery looked good at first — customers placed **14.8
 
 ---
 
-## M6. CFO Memo (Full 1-Page Memo)
+## M5. Interactive Dashboard
+The live Streamlit dashboard (`app/dashboard.py`) is publicly accessible with no login: **{LIVE_DASHBOARD_URL}**
+
+- **Metrics covered:** Orders, Net GMV, Avg. Basket (AOV), Contribution Margin per Order, Repeat Rate %, and On-Time % (plus Refund %).
+- **Required filters:** Period (Since Launch W9–16 or All 16 Weeks), Week Range slider, City (Bengaluru, Mumbai, Gurugram, Hyderabad), Time of Day (`00-03 Night`, `06-11 Morning`, `12-16 Afternoon`, `17-21 Evening`, `22-23 Late Eve`), and Experiment Group (`free_delivery` vs `control`), plus a Profit Formula toggle (standard `cost_sheet.json` vs deducting refunds).
+- **Drill-downs & interactive tools:** City → Store → Hour / Day-Night drill-down table, live 8-week Turnaround Simulator (test night fee, store count, and retention %), live SQL re-run for all 12 questions, and the built-in Ask the Data chat.
+
+---
+
+## M6. CFO Decision Memo
 **To:** CFO  |  **From:** Data Analytics  |  **Date:** 22 Dec 2026  |  **Data:** 28 Sep – 22 Nov 2026 (29,343 night orders, 42,000 users)
 
 ### Decision: Fix and Focus (Do Not Shut Down — Stop Free Delivery)
@@ -663,31 +672,29 @@ To let anyone ask follow-up questions **without risking AI hallucinations or mad
   .story-note {{ font-size: 8pt; line-height: 1.44; color: #2D3138; background: #FFFFFF; border-left: 2.5px solid #D6D1C6; padding: 3px 8px; margin: 4px 0 6px 0; page-break-after: avoid; }}
   tr.row-hi td {{ background: #F0FDF4; font-weight: 700; color: #067647; }}
   tr.row-fb td {{ background: #EFF6FF; font-weight: 600; color: #1D4ED8; }}
-  .cfo-page {{ font-size: 7.8pt; line-height: 1.28; page-break-inside: avoid; }}
-  .cfo-top {{ border-top: 3.5px solid #1A1D21; border-bottom: 1px solid #D6D1C6; padding: 6px 0 5px 0; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: flex-end; }}
-  .cfo-top h2 {{ border: none; margin: 0 0 2px 0; padding: 0; font-size: 14pt; line-height: 1.12; }}
-  .cfo-stamp {{ border: 1.8px solid #0F5132; color: #0F5132; font-weight: 700; font-size: 7.5pt; padding: 4px 10px; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; background: #F0FDF4; }}
-  .cfo-kpis {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 6px; }}
-  .cfo-kpi {{ background: #FAF8F4; border: 1px solid #E5E1D8; border-top: 2px solid #D6D1C6; padding: 4px 5px; text-align: center; }}
-  .cfo-kpi .v {{ font-family: Georgia, serif; font-size: 10.4pt; font-weight: 700; color: #1A1D21; }}
+  .cfo-page {{ font-size: 8.6pt; line-height: 1.44; }}
+  .cfo-top {{ border-top: 3.5px solid #1A1D21; border-bottom: 1px solid #D6D1C6; padding: 8px 0 7px 0; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-end; }}
+  .cfo-top h2 {{ border: none; margin: 0 0 2px 0; padding: 0; font-size: 14pt; line-height: 1.15; }}
+  .cfo-stamp {{ border: 1.8px solid #0F5132; color: #0F5132; font-weight: 700; font-size: 8pt; padding: 4.5px 11px; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; background: #F0FDF4; }}
+  .cfo-kpis {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 10px; page-break-inside: avoid; }}
+  .cfo-kpi {{ background: #FAF8F4; border: 1px solid #E5E1D8; border-top: 2px solid #D6D1C6; padding: 7px 6px; text-align: center; }}
+  .cfo-kpi .v {{ font-family: Georgia, serif; font-size: 12pt; font-weight: 700; color: #1A1D21; }}
   .cfo-kpi .v.r {{ color: #B42318; }} .cfo-kpi .v.g {{ color: #067647; }} .cfo-kpi .v.b {{ color: #1D4ED8; }}
-  .cfo-kpi .l {{ font-size: 5.9pt; color: #667085; text-transform: uppercase; font-weight: 600; margin-top: 1px; }}
-  .cfo-lead {{ background: #FAF8F4; border: 1px solid #E5E1D8; border-left: 4px solid #0F5132; padding: 5px 9px; margin-bottom: 6px; font-size: 7.6pt; }}
-  .cfo-lead ol {{ margin: 2px 0 0 15px; padding: 0; }} .cfo-lead li {{ margin-bottom: 1.2px; }}
-  .cfo-cols3 {{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 6px; }}
-  .cfo-card {{ border: 1px solid #E5E1D8; background: #FFFFFF; padding: 5px 7px; }}
-  .cfo-card .ck {{ font-size: 6pt; text-transform: uppercase; letter-spacing: 0.06em; color: #667085; font-weight: 700; margin-bottom: 1.5px; }}
-  .cfo-card h4 {{ font-family: Georgia, serif; font-size: 8pt; color: #1A1D21; margin: 0 0 2px 0; }}
-  .cfo-card p {{ margin: 0; font-size: 7pt; line-height: 1.32; }}
-  .cfo-mid {{ display: grid; grid-template-columns: 1.05fr 1fr; gap: 8px; margin-bottom: 6px; align-items: start; }}
-  .cfo-mid img {{ width: 100%; border: 1px solid #E5E1D8; display: block; }}
-  .cfo-mid table td:nth-child(4), .cfo-mid table td:nth-child(5) {{ white-space: nowrap; }}
-  .cfo-page table {{ font-size: 6.85pt; margin: 3px 0; }}
-  .cfo-page th {{ padding: 2.8px 4px; }}
-  .cfo-page td {{ padding: 2.3px 4px; }}
-  .cfo-page h3 {{ font-size: 8.8pt; margin: 5.5px 0 2.5px 0; border-bottom: 1px solid #D6D1C6; padding-bottom: 1.5px; }}
-  .cfo-risk {{ border: 1px solid #E5E1D8; border-top: 2.5px solid #B54708; padding: 4.5px 6px; font-size: 6.85pt; background: #FFFCF5; }}
-  .cfo-risk b {{ color: #B54708; display: block; margin-bottom: 1.5px; font-size: 7pt; }}
+  .cfo-kpi .l {{ font-size: 6.8pt; color: #667085; text-transform: uppercase; font-weight: 600; margin-top: 2px; }}
+  .cfo-lead {{ background: #FAF8F4; border: 1px solid #E5E1D8; border-left: 4px solid #0F5132; padding: 8px 12px; margin-bottom: 10px; font-size: 8.6pt; page-break-inside: avoid; }}
+  .cfo-lead ol {{ margin: 4px 0 0 18px; padding: 0; }} .cfo-lead li {{ margin-bottom: 3px; }}
+  .cfo-cols3 {{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; page-break-inside: avoid; }}
+  .cfo-card {{ border: 1px solid #E5E1D8; background: #FFFFFF; padding: 8px 10px; }}
+  .cfo-card .ck {{ font-size: 6.8pt; text-transform: uppercase; letter-spacing: 0.06em; color: #667085; font-weight: 700; margin-bottom: 2px; }}
+  .cfo-card h4 {{ font-family: Georgia, serif; font-size: 9.2pt; color: #1A1D21; margin: 0 0 4px 0; }}
+  .cfo-card p {{ margin: 0; font-size: 8.2pt; line-height: 1.42; }}
+  .cfo-page table {{ font-size: 8pt; margin: 6px 0 10px 0; }}
+  .cfo-page th {{ padding: 4.5px 6px; }}
+  .cfo-page td {{ padding: 4px 6px; }}
+  .cfo-page td:nth-child(4), .cfo-page td:nth-child(5) {{ white-space: nowrap; }}
+  .cfo-page h3 {{ font-size: 10.2pt; margin: 11px 0 5px 0; border-bottom: 1px solid #D6D1C6; padding-bottom: 2px; }}
+  .cfo-risk {{ border: 1px solid #E5E1D8; border-top: 2.5px solid #B54708; padding: 7px 9px; font-size: 8pt; line-height: 1.4; background: #FFFCF5; }}
+  .cfo-risk b {{ color: #B54708; display: block; margin-bottom: 2px; font-size: 8.3pt; }}
   .b3-box {{ border: 1px solid #E5E1D8; background: #FFFFFF; padding: 4.5px 7px; margin: 4.5px 0; page-break-inside: avoid; }}
   .b3-q {{ font-family: Georgia, serif; font-size: 8.2pt; font-weight: 700; color: #1A1D21; margin-bottom: 1.5px; }}
   .b3-box pre {{ font-size: 5.4pt; padding: 3px 5px; line-height: 1.25; }}
@@ -866,12 +873,31 @@ To let anyone ask follow-up questions **without risking AI hallucinations or mad
   {emb("08_experiment_outcomes_forest.png", "Figure 9: Overall results per customer and pooled lift by city.")}
 
   <div class="pb"></div>
+  <h2>M5. Interactive Dashboard</h2>
+  {story_html(
+      "Self-serve dashboard (no login)",
+      "Explore every city, store, time band, week, and fee group live.",
+      'The interactive dashboard is publicly hosted on Streamlit Cloud at '
+      f'<a href="{LIVE_DASHBOARD_URL}" style="color:#0F5132; font-weight:700;">{LIVE_DASHBOARD_URL}</a>. '
+      'All headline numbers match this report (<span class="key">316,981</span> total delivered orders; '
+      '<span class="key">173,726</span> since 28 Sep 2026; Night <span class="neg">−₹21.52</span>; Day <span class="pos">+₹97.17</span>).',
+      cls="note",
+  )}
+  <table>
+    <thead><tr><th style="width:24%">Dashboard Feature</th><th>What Is Included</th></tr></thead>
+    <tbody>
+      <tr><td><b>Core Metrics (6 KPIs)</b></td><td>Orders, Net GMV, Avg. Basket (AOV), Profit / Order, Repeat Customers %, and On-Time % (plus Refund % GMV).</td></tr>
+      <tr><td><b>Filters (Sidebar)</b></td><td>Period (Since Launch W9–16 / All 16 Weeks), Week Range slider, City (4 cities), Time of Day (5 hour bands), Delivery Fee Group (<code>free_delivery</code> vs <code>control</code>), and Profit Formula toggle (standard <code>cost_sheet.json</code> vs deducting refunds).</td></tr>
+      <tr><td><b>Drill-Down &amp; Tabs</b></td><td>City → Store → Hour / Day-Night drill-down table across 7 tabs: Overview, Profit &amp; Costs (with 8-week Turnaround Simulator), Free Delivery Test, 12 Questions (with live SQL execution), Data Cleanup, Extra Studies (Day Halo &amp; Forecast), and Ask the Data SQL chat.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>M6. CFO Decision Memo</h2>
   <div class="cfo-page">
     <div class="cfo-top">
       <div>
-        <div class="mk" style="margin-bottom:2px;">M6 &nbsp;·&nbsp; One-Page CFO Decision Memo</div>
         <h2>Should we keep midnight delivery and free night delivery?</h2>
-        <div style="font-size:7pt; color:#667085;"><b>To:</b> CFO &nbsp;|&nbsp; <b>From:</b> Data Analytics &nbsp;|&nbsp; <b>Date:</b> 22 Dec 2026 &nbsp;|&nbsp; <b>Period:</b> 28 Sep–22 Nov 2026 (29,343 night orders, 42,000 users)</div>
+        <div style="font-size:8pt; color:#667085;"><b>To:</b> CFO &nbsp;|&nbsp; <b>From:</b> Data Analytics &nbsp;|&nbsp; <b>Date:</b> 22 Dec 2026 &nbsp;|&nbsp; <b>Period:</b> 28 Sep–22 Nov 2026 (29,343 night orders, 42,000 users)</div>
       </div>
       <div class="cfo-stamp">Fix &amp; Focus</div>
     </div>
@@ -885,7 +911,7 @@ To let anyone ask follow-up questions **without risking AI hallucinations or mad
     </div>
 
     <div class="cfo-lead">
-      <b style="font-family:Georgia,serif; font-size:8.9pt; color:#1A1D21; display:block; margin-bottom:2px;">Recommended Plan: Fix the fee and store count — do not shut everything down.</b>
+      <b style="font-family:Georgia,serif; font-size:9.8pt; color:#1A1D21; display:block; margin-bottom:3px;">Recommended Plan: Fix the fee and store count — do not shut everything down.</b>
       <ol>
         <li><span class="pos">Stop free night delivery now</span> and bring back the <span class="key">₹25 fee</span> for everyone (saves <span class="pos">₹3.94 lakh</span> every 8 weeks).</li>
         <li><span class="pos">Keep Bengaluru and Mumbai open</span> (4 night stores each) at ₹25 — Bengaluru makes <span class="pos">+₹72.6k</span> and Mumbai is almost break-even (<span class="warn">−₹9.1k</span>).</li>
@@ -913,17 +939,11 @@ To let anyone ask follow-up questions **without risking AI hallucinations or mad
       </div>
     </div>
 
-    <div class="cfo-mid">
-      <div>
-        <h3 style="margin-top:0;">8-Week &amp; Yearly Options (At ₹25 Fee)</h3>
-        {df_to_cfo_html(cfo_sc_df)}
-        <p style="font-size:6.3pt; color:#667085; margin:3px 0 0 0;">Uses steady ₹25-fee control orders (49.8% of users) so Week 9–10 excitement is removed. Standard <code>cost_sheet.json</code> formula; also deducting refunds shifts night margin by −₹2.84/order (same decision).</p>
-      </div>
-      <div>
-        <h3 style="margin-top:0;">Free Delivery Extra Orders by Week</h3>
-        <img src="{img_data_uri('07_experiment_novelty_decay.png')}" alt="Weekly free delivery lift">
-      </div>
-    </div>
+    <h3>8-Week &amp; Yearly Options (At ₹25 Fee)</h3>
+    {df_to_cfo_html(cfo_sc_df)}
+    <p style="font-size:7.6pt; color:#667085; margin:2px 0 8px 0;">Uses steady ₹25-fee control orders (49.8% of users) so Week 9–10 excitement is removed. Standard <code>cost_sheet.json</code> formula; also deducting refunds shifts night margin by −₹2.84/order (same decision).</p>
+
+    {emb("07_experiment_novelty_decay.png", "Free delivery extra orders by week (left) and first-time night buyers acquired each week (right).")}
 
     <h3>Key Risks &amp; Guardrails</h3>
     <div class="cfo-cols3">
@@ -941,7 +961,7 @@ To let anyone ask follow-up questions **without risking AI hallucinations or mad
         <tr><td><b>Days 61–90</b></td><td>Cut Gurugram 4→2 if Hyderabad passes (else pause both); review Mumbai 4→3 &amp; NIGHT15 coupon.</td><td>CFO, VP Ops</td><td>Profit &ge; +₹63.5k/8w (up to +₹146.9k)</td></tr>
       </tbody>
     </table>
-    <p style="font-size:6.3pt; color:#667085; margin:4px 0 0 0; border-top:1px solid #D6D1C6; padding-top:3px;">*Floor = Pause GUR/HYD (BLR+MUM 8 stores @ ₹25). Upside = +₹146.9k/8 wks (+₹9.6L/yr) if 2-hub stores keep 100% of orders. 316,981 clean delivered orders; 12/12 SQL checks passed.</p>
+    <p style="font-size:7.4pt; color:#667085; margin:6px 0 0 0; border-top:1px solid #D6D1C6; padding-top:4px;">*Floor = Pause GUR/HYD (BLR+MUM 8 stores @ ₹25). Upside = +₹146.9k/8 wks (+₹9.6L/yr) if 2-hub stores keep 100% of orders. 316,981 clean delivered orders; 12/12 SQL checks passed.</p>
   </div>
 
   <div class="pb"></div>

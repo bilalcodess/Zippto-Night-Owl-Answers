@@ -427,7 +427,16 @@ Over all 8 weeks, free delivery looked good at first — customers placed **14.8
 
 ---
 
-## M6. CFO Memo (Full 1-Page Memo)
+## M5. Interactive Dashboard
+The live Streamlit dashboard (`app/dashboard.py`) is publicly accessible with no login: **https://zippto-night-owl-answers-hjgkoaubdmqrzj9bpccaah.streamlit.app/**
+
+- **Metrics covered:** Orders, Net GMV, Avg. Basket (AOV), Contribution Margin per Order, Repeat Rate %, and On-Time % (plus Refund %).
+- **Required filters:** Period (Since Launch W9–16 or All 16 Weeks), Week Range slider, City (Bengaluru, Mumbai, Gurugram, Hyderabad), Time of Day (`00-03 Night`, `06-11 Morning`, `12-16 Afternoon`, `17-21 Evening`, `22-23 Late Eve`), and Experiment Group (`free_delivery` vs `control`), plus a Profit Formula toggle (standard `cost_sheet.json` vs deducting refunds).
+- **Drill-downs & interactive tools:** City → Store → Hour / Day-Night drill-down table, live 8-week Turnaround Simulator (test night fee, store count, and retention %), live SQL re-run for all 12 questions, and the built-in Ask the Data chat.
+
+---
+
+## M6. CFO Decision Memo
 **To:** CFO  |  **From:** Data Analytics  |  **Date:** 22 Dec 2026  |  **Data:** 28 Sep – 22 Nov 2026 (29,343 night orders, 42,000 users)
 
 ### Decision: Fix and Focus (Do Not Shut Down — Stop Free Delivery)
