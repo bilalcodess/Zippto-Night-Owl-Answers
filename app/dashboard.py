@@ -28,7 +28,7 @@ TABLES_DIR = ROOT / "outputs" / "tables"
 DB_PATH = ROOT / "outputs" / "zippto.db"
 NIGHT_STORE_COST = 2300.0
 
-REPORT_DRIVE_URL = "https://drive.google.com/file/d/1QL4pWAAtWtwcM4zg5nLbpk8ivy5Hfyy-/view?usp=sharing"
+REPORT_DRIVE_URL = "https://drive.google.com/file/d/1Vh_XEIDZdvVL021Vu7nZZeRVDDu-Gvhg/view?usp=sharing"
 GITHUB_REPO_URL = "https://github.com/bilalcodess/Zippto-Night-Owl-Answers"
 
 # Editorial color palette

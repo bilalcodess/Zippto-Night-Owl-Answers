@@ -30,7 +30,7 @@ REPORTS = ROOT / "reports"
 EDGE_EXE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 
 LIVE_DASHBOARD_URL = "https://zippto-night-owl-answers-hjgkoaubdmqrzj9bpccaah.streamlit.app/"
-DRIVE_REPORT_URL = "https://drive.google.com/file/d/1QL4pWAAtWtwcM4zg5nLbpk8ivy5Hfyy-/view?usp=sharing"
+DRIVE_REPORT_URL = "https://drive.google.com/file/d/1Vh_XEIDZdvVL021Vu7nZZeRVDDu-Gvhg/view?usp=sharing"
 GITHUB_URL = "https://github.com/bilalcodess/Zippto-Night-Owl-Answers"
 
 

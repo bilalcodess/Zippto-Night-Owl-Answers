@@ -7,7 +7,7 @@ Zippto added midnight-to-4 AM delivery across 4 cities 8 weeks ago and gave free
 | What | Public Link |
 |---|---|
 | **Live Dashboard (No Login)** | https://zippto-night-owl-answers-hjgkoaubdmqrzj9bpccaah.streamlit.app/ |
-| **Full Report PDF (Includes CFO Memo)** | https://drive.google.com/file/d/1QL4pWAAtWtwcM4zg5nLbpk8ivy5Hfyy-/view?usp=sharing |
+| **Full Report PDF (Includes CFO Memo)** | https://drive.google.com/file/d/1Vh_XEIDZdvVL021Vu7nZZeRVDDu-Gvhg/view?usp=sharing |
 | **GitHub Repo (Code, SQL & Notebook)** | https://github.com/bilalcodess/Zippto-Night-Owl-Answers |
 | **1-Page CFO Memo PDF** | [reports/CFO_Memo.pdf](reports/CFO_Memo.pdf) |
 

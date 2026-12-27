@@ -1,6 +1,6 @@
 # Zippto Night Owl (v1.1) — Complete Analysis Report
 
-**Quick Links:** [Live Dashboard](https://zippto-night-owl-answers-hjgkoaubdmqrzj9bpccaah.streamlit.app/) · [Public Report PDF](https://drive.google.com/file/d/1QL4pWAAtWtwcM4zg5nLbpk8ivy5Hfyy-/view?usp=sharing) · [GitHub Repo](https://github.com/bilalcodess/Zippto-Night-Owl-Answers) · [1-Page CFO Memo](./CFO_Memo.pdf)
+**Quick Links:** [Live Dashboard](https://zippto-night-owl-answers-hjgkoaubdmqrzj9bpccaah.streamlit.app/) · [Public Report PDF](https://drive.google.com/file/d/1Vh_XEIDZdvVL021Vu7nZZeRVDDu-Gvhg/view?usp=sharing) · [GitHub Repo](https://github.com/bilalcodess/Zippto-Night-Owl-Answers) · [1-Page CFO Memo](./CFO_Memo.pdf)
 
 ## Executive Summary
 
